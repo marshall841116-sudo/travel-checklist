@@ -1,1316 +1,1478 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="dark">
+<html lang="zh-Hant" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="PackSmart 清單">
-    <title>旅遊攜帶清單 | PackSmart Dark Edition</title>
-    <!-- 動態網頁圖示、Apple 主畫面圖示與 Web App Manifest -->
-    <link id="dynamic-favicon" rel="icon" type="image/png" href="">
-    <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
-    <link id="dynamic-manifest" rel="manifest" href="">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter & Noto Sans TC -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0f172a',
-                        darkCard: '#1e293b',
-                        darkBorder: '#334155',
-                        tealBrand: {
-                            50: '#f0fdfa',
-                            400: '#2dd4bf',
-                            500: '#14b8a6',
-                            600: '#0d9488',
-                            900: '#134e4a',
-                        },
-                        accentSky: {
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                    }
-                }
-            }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>旅遊打包清單</title>
+
+  <!-- iOS 加入主畫面 (PWA Standalone) 專用設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta id="meta-app-title" name="apple-mobile-web-app-title" content="旅遊打包" />
+  <meta name="theme-color" content="#0f172a" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <link id="favicon-link" rel="icon" type="image/png" href="" />
+
+  <!-- 載入 Tailwind CSS 與 Google Fonts (Inter / Noto Sans TC) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#0b1120',
+            cardbg: '#131c2e',
+            inputbg: '#0f172a',
+            borderdark: '#1e293b',
+          }
         }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-        .checkbox-custom:checked + label .checkmark-icon {
-            opacity: 1;
-            transform: scale(1);
-        }
-        .checkbox-custom:checked + label span.item-text {
-            text-decoration: line-through;
-            color: #64748b;
-        }
-    </style>
+      }
+    };
+  </script>
 </head>
-<body class="min-h-screen text-slate-100 flex flex-col justify-between pb-12 bg-slate-900">
+<body class="bg-[#0b1120] text-slate-100 font-sans antialiased selection:bg-teal-500/30 selection:text-teal-200 min-h-screen pb-24">
 
-    <!-- Header / Navbar -->
-    <header class="bg-slate-800/90 backdrop-blur-md border-b border-slate-700/80 sticky top-0 z-30 shadow-md">
-        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                <div class="flex items-center gap-3">
-                    <div class="bg-gradient-to-tr from-tealBrand-600 to-accentSky-500 text-white p-2.5 rounded-2xl shadow-lg shadow-tealBrand-900/40">
-                        <i class="fa-solid fa-plane-departure text-xl"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold bg-gradient-to-r from-tealBrand-400 to-accentSky-400 bg-clip-text text-transparent">
-                <!-- Action Buttons: Import / Export / Custom Icon (Mobile) -->
-                <div class="flex gap-1.5 sm:hidden">
-                    <button onclick="openIconModal()" title="自訂主畫面圖示" class="p-2 text-tealBrand-400 hover:text-white bg-slate-700/50 rounded-xl border border-tealBrand-500/30">
-                        <i class="fa-solid fa-mobile-screen-button text-xs"></i>
-                    </button>
-                    <button onclick="exportJSON()" title="備份匯出" class="p-2 text-slate-400 hover:text-white bg-slate-700/50 rounded-xl border border-slate-600/50">
-                        <i class="fa-solid fa-download text-xs"></i>
-                    </button>
-                    <button onclick="triggerImport()" title="匯入備份" class="p-2 text-slate-400 hover:text-white bg-slate-700/50 rounded-xl border border-slate-600/50">
-                        <i class="fa-solid fa-upload text-xs"></i>
-                    </button>
-                </div>
-            </div>
+  <!-- 頂部固定導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-800/80 pt-[env(safe-area-inset-top)]">
+    <div class="max-w-lg mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+      <!-- 左側圖示與功能快捷按鈕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- App 主圖示（點擊亦可開啟自訂桌面 Icon 設定） -->
+        <button
+          id="btn-app-logo"
+          type="button"
+          title="點擊自訂桌面 Icon"
+          aria-label="自訂桌面 Icon"
+          class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-teal-500 flex items-center justify-center shadow-lg shadow-teal-500/20 overflow-hidden shrink-0 active:scale-95 transition"
+        >
+          <img id="header-app-icon-img" alt="App Icon" class="w-full h-full object-cover hidden" />
+          <svg id="header-app-icon-default" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+          </svg>
+        </button>
 
-            <!-- Tab Buttons: Domestic vs International & Backup / Icon -->
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-                <div class="bg-slate-900/80 p-1 rounded-xl flex gap-1 flex-1 sm:flex-initial border border-slate-700/60">
-                    <button id="tab-domestic" onclick="switchTab('domestic')" 
-                        class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-map-pin"></i> 國內旅遊
-                    </button>
-                    <button id="tab-international" onclick="switchTab('international')" 
-                        class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-earth-americas"></i> 國外旅遊
-                    </button>
-                </div>
+        <!-- 1. 自訂桌面 Icon 設定按鈕 -->
+        <button
+          id="btn-icon-modal"
+          type="button"
+          title="自訂桌面 Icon 與主畫面名稱"
+          aria-label="自訂桌面 Icon"
+          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-cyan-400 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </button>
 
-                <!-- Desktop Backup & Custom Icon Controls -->
-                <div class="hidden sm:flex items-center gap-1.5 pl-2 border-l border-slate-700">
-                    <button onclick="openIconModal()" title="自訂主畫面圖示" class="px-3 py-1.5 bg-tealBrand-900/50 hover:bg-tealBrand-800/70 text-tealBrand-300 hover:text-white rounded-xl border border-tealBrand-500/40 text-xs font-medium transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-mobile-screen-button"></i> 主畫面圖示
-                    </button>
-                    <button onclick="exportJSON()" title="匯出 JSON 備份" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 text-xs font-medium transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-download"></i> 匯出
-                    </button>
-                    <button onclick="triggerImport()" title="匯入 JSON 備份" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 text-xs font-medium transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-upload"></i> 匯入
-                    </button>
-                    <input type="file" id="json-file-input" class="hidden" accept=".json" onchange="importJSON(event)">
-                </div>
-            </div>
-        </div>
-    </header>
+        <!-- 2. 備份中心（檢視/複製/貼上 JSON 文字） -->
+        <button
+          id="btn-backup-modal"
+          type="button"
+          title="備份與還原中心（檢視 / 複製 / 貼上 JSON）"
+          aria-label="備份與還原中心"
+          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-teal-400 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </button>
 
-    <!-- Main Content Area -->
-    <main class="max-w-4xl mx-auto px-4 pt-6 w-full flex-grow">
+        <!-- 3. 匯出清單備份 JSON -->
+        <button
+          id="btn-export-json"
+          type="button"
+          title="匯出清單備份 JSON"
+          aria-label="匯出清單備份 JSON"
+          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-slate-200 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+        </button>
 
-        <!-- Controls Header: Progress Bar & Search/Filter Toolbar -->
-        <div class="bg-slate-800/80 backdrop-blur rounded-2xl p-5 mb-6 shadow-xl border border-slate-700/70">
-            <!-- Progress Section -->
-            <div class="flex justify-between items-center mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-sm font-semibold text-slate-200" id="progress-title">國內旅遊打包進度</span>
-                    <span id="progress-badge" class="bg-tealBrand-900/60 text-tealBrand-400 text-xs font-medium px-2.5 py-0.5 rounded-full border border-tealBrand-500/30">0/0 完成</span>
-                </div>
-                <span id="progress-percentage" class="text-lg font-bold text-tealBrand-400">0%</span>
-            </div>
-            
-            <!-- Progress Track -->
-            <div class="w-full bg-slate-900 rounded-full h-3.5 overflow-hidden p-0.5 border border-slate-700/80 mb-5">
-                <div id="progress-fill" class="bg-gradient-to-r from-tealBrand-500 to-accentSky-500 h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-            </div>
+        <!-- 4. 匯入還原 JSON 檔案 -->
+        <button
+          id="btn-import-json"
+          type="button"
+          title="匯入還原 JSON 檔案"
+          aria-label="匯入還原 JSON 檔案"
+          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-slate-200 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+        </button>
+      </div>
 
-            <!-- Search Bar & Filters -->
-            <div class="flex flex-col sm:flex-row gap-3 items-center justify-between border-t border-slate-700/60 pt-4">
-                <!-- Search Input -->
-                <div class="relative w-full sm:w-64">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="搜尋攜帶物品..." class="w-full bg-slate-900/90 text-xs sm:text-sm pl-8 pr-3 py-2 rounded-xl border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-tealBrand-500 transition">
-                </div>
-
-                <!-- Status Filters -->
-                <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700/80 w-full sm:w-auto">
-                    <button id="filter-all" onclick="setFilter('all')" class="flex-1 sm:flex-initial px-3 py-1 rounded-lg text-xs font-medium transition text-white bg-slate-700">全部</button>
-                    <button id="filter-pending" onclick="setFilter('pending')" class="flex-1 sm:flex-initial px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">未完成</button>
-                    <button id="filter-completed" onclick="setFilter('completed')" class="flex-1 sm:flex-initial px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">已完成</button>
-                </div>
-            </div>
-
-            <!-- Action Toolbar -->
-            <div class="mt-4 pt-3 border-t border-slate-700/40 flex flex-wrap justify-between items-center gap-2">
-                <div class="flex gap-2 w-full sm:w-auto">
-                    <button onclick="clearAllChecks()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-slate-700/50 hover:bg-slate-700 border border-slate-600/60 text-slate-300 font-medium transition flex items-center justify-center gap-1.5 active:scale-95 text-xs">
-                        <i class="fa-solid fa-rotate-left text-slate-400"></i> 一鍵清除勾選
-                    </button>
-                    <button onclick="promptAddCategory()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-tealBrand-600 hover:bg-tealBrand-500 text-white font-medium transition flex items-center justify-center gap-1.5 shadow-md shadow-tealBrand-900/30 active:scale-95 text-xs">
-                        <i class="fa-solid fa-plus"></i> 新增分類
-                    </button>
-                </div>
-                <button onclick="confirmResetToDefault()" class="text-xs text-slate-500 hover:text-rose-400 transition-colors py-1 flex items-center gap-1 ml-auto sm:ml-0">
-                    <i class="fa-solid fa-trash-arrow-up"></i> 還原目前版本預設
-                </button>
-            </div>
-        </div>
-
-        <!-- Categories Container -->
-        <div id="categories-container" class="space-y-5">
-            <!-- Dynamically populated categories -->
-        </div>
-
-        <!-- Empty State -->
-        <div id="empty-state" class="hidden text-center py-12 bg-slate-800/50 rounded-2xl border border-dashed border-slate-700 px-4">
-            <div class="w-16 h-16 bg-slate-800 text-tealBrand-400 rounded-full flex items-center justify-center mx-auto mb-3 border border-slate-700">
-                <i class="fa-solid fa-box-open text-2xl"></i>
-            </div>
-            <h3 class="text-base font-bold text-slate-300 mb-1">找不到相關項目或分類</h3>
-            <p class="text-slate-500 text-xs mb-4">嘗試修改搜尋關鍵字、切換篩選條件或新增分類。</p>
-            <div class="flex justify-center gap-3">
-                <button onclick="promptAddCategory()" class="px-4 py-2 bg-tealBrand-600 text-white text-xs font-medium rounded-xl hover:bg-tealBrand-500 transition">新增分類</button>
-                <button onclick="resetToDefault()" class="px-4 py-2 bg-slate-700 text-slate-300 text-xs font-medium rounded-xl hover:bg-slate-600 transition">載入預設資料</button>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Modal Box -->
-    <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 transition-opacity">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all scale-95 opacity-0" id="modal-box">
-            <h3 id="modal-title" class="text-base font-bold text-slate-100 mb-2">標題</h3>
-            <p id="modal-desc" class="text-xs text-slate-400 mb-4">內容描述文字</p>
-            <div id="modal-input-container" class="mb-4 hidden">
-                <input type="text" id="modal-input" class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-slate-200 focus:outline-none focus:border-tealBrand-500 text-sm" placeholder="請輸入...">
-            </div>
-            <div class="flex justify-end gap-2.5">
-                <button id="modal-btn-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-700 font-medium text-xs transition">取消</button>
-                <button id="modal-btn-confirm" class="px-4 py-2 rounded-xl bg-tealBrand-600 hover:bg-tealBrand-500 text-white font-medium text-xs transition shadow-md">確認</button>
-            </div>
-        </div>
+      <!-- 右側模式切換器：國內旅遊 / 國外旅遊 -->
+      <div class="flex items-center bg-[#131c2e] p-1 rounded-2xl border border-slate-800 shrink-0">
+        <button
+          id="tab-domestic"
+          type="button"
+          data-mode="domestic"
+          class="mode-tab flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all bg-[#149e89] text-white shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+          </svg>
+          <span>國內旅遊</span>
+        </button>
+        <button
+          id="tab-international"
+          type="button"
+          data-mode="international"
+          class="mode-tab flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.93 9h-3.02a15.3 15.3 0 00-1.38-5.02A8.03 8.03 0 0118.93 11zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.02c.32 1.8.86 3.51 1.59 5.02A8.03 8.03 0 015.07 16zm3.02-8H5.07a8.03 8.03 0 014.61-5.02A15.3 15.3 0 008.09 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.02c.73-1.51 1.27-3.22 1.59-5.02h3.02a8.03 8.03 0 01-4.61 5.02zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/>
+          </svg>
+          <span>國外旅遊</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- 自訂主畫面圖示設定 Modal -->
-    <div id="icon-modal-backdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 transition-opacity overflow-y-auto">
-        <div id="icon-modal-box" class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl transform transition-all scale-95 opacity-0 my-auto max-h-[92vh] overflow-y-auto">
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-tealBrand-900/70 border border-tealBrand-500/40 text-tealBrand-400 flex items-center justify-center">
-                        <i class="fa-solid fa-mobile-screen-button text-sm"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-100">自訂主畫面圖示</h3>
-                        <p class="text-[11px] text-slate-400">設計專屬 App 圖示並同步更新瀏覽器與主畫面捷徑設定</p>
-                    </div>
-                </div>
-                <button onclick="closeIconModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700 transition">
-                    <i class="fa-solid fa-xmark text-base"></i>
-                </button>
-            </div>
+  <!-- 主要內容容器 -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-                <!-- 左側：手機主畫面即時預覽 -->
-                <div class="md:col-span-5 flex flex-col items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4">
-                    <div class="w-full flex items-center justify-between text-[10px] text-slate-500 mb-2">
-                        <span>主畫面即時預覽</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400">512×512</span>
-                    </div>
-
-                    <!-- 模擬手機桌布與 Squircle 圖示 -->
-                    <div class="w-full aspect-[4/3] rounded-xl bg-gradient-to-br from-slate-800 via-slate-900 to-tealBrand-950/60 border border-slate-700/60 flex flex-col items-center justify-center relative overflow-hidden p-4 my-1">
-                        <div class="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-tealBrand-500/10 blur-xl"></div>
-                        <div class="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-accentSky-500/10 blur-xl"></div>
-
-                        <div class="relative z-10 flex flex-col items-center gap-2">
-                            <div class="w-16 h-16 rounded-[22%] shadow-2xl overflow-hidden border border-white/15 bg-slate-800 flex items-center justify-center">
-                                <img id="icon-live-preview-img" src="" alt="主畫面圖示預覽" class="w-full h-full object-cover">
-                            </div>
-                            <span id="icon-live-preview-label" class="text-xs font-medium text-slate-100 drop-shadow tracking-wide truncate max-w-[120px]">PackSmart 清單</span>
-                        </div>
-                    </div>
-
-                    <!-- 下載 PNG 按鈕組 -->
-                    <div class="w-full grid grid-cols-2 gap-2 mt-3">
-                        <button type="button" onclick="downloadGeneratedIcon(512)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 text-[11px] font-medium transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-download text-tealBrand-400"></i> 下載 512px
-                        </button>
-                        <button type="button" onclick="downloadGeneratedIcon(180)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 text-[11px] font-medium transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-download text-accentSky-400"></i> 下載 180px
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 右側：自訂模式切換（徽章設計 / 上傳圖片） -->
-                <div class="md:col-span-7 space-y-4">
-                    <!-- 模式切換 -->
-                    <div class="bg-slate-900/90 p-1 rounded-xl border border-slate-700 grid grid-cols-2 gap-1">
-                        <button type="button" id="icon-mode-badge" onclick="switchIconDesignerMode('badge')" class="py-1.5 rounded-lg text-xs font-semibold transition bg-tealBrand-600 text-white">
-                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 徽章與圖示設計
-                        </button>
-                        <button type="button" id="icon-mode-upload" onclick="switchIconDesignerMode('upload')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
-                            <i class="fa-solid fa-image mr-1"></i> 上傳自訂圖片
-                        </button>
-                    </div>
-
-                    <!-- 模式 A：徽章與圖示設計 -->
-                    <div id="icon-panel-badge" class="space-y-3.5">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1.5">選擇預設旅行圖示 / Emoji</label>
-                            <div id="icon-preset-grid" class="grid grid-cols-6 gap-1.5">
-                                <!-- 由 JS 動態產生預設圖示選項 -->
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="icon-custom-glyph" class="block text-xs font-medium text-slate-300 mb-1">自訂字元或 Emoji</label>
-                                <input type="text" id="icon-custom-glyph" maxlength="4" oninput="onIconDesignerChange()" placeholder="例如：✈️ 或 🧳" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-tealBrand-500">
-                            </div>
-                            <div>
-                                <label for="icon-app-label" class="block text-xs font-medium text-slate-300 mb-1">主畫面名稱</label>
-                                <input type="text" id="icon-app-label" maxlength="16" oninput="onIconDesignerChange()" placeholder="PackSmart 清單" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-tealBrand-500">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label for="icon-bg-color" class="block text-xs font-medium text-slate-300 mb-1">背景主色</label>
-                                <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
-                                    <input type="color" id="icon-bg-color" value="#0d9488" oninput="onIconDesignerChange()" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
-                                    <span id="icon-bg-color-hex" class="text-[11px] font-mono text-slate-400">#0d9488</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label for="icon-accent-color" class="block text-xs font-medium text-slate-300 mb-1">漸層輔色</label>
-                                <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
-                                    <input type="color" id="icon-accent-color" value="#0ea5e9" oninput="onIconDesignerChange()" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
-                                    <span id="icon-accent-color-hex" class="text-[11px] font-mono text-slate-400">#0ea5e9</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 模式 B：上傳自訂圖片 -->
-                    <div id="icon-panel-upload" class="hidden space-y-3">
-                        <label for="icon-image-file" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-600 hover:border-tealBrand-500 bg-slate-900/70 rounded-xl p-5 cursor-pointer transition text-center">
-                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-tealBrand-400 mb-2"></i>
-                            <span class="text-xs font-medium text-slate-200">點擊選擇圖片檔案（PNG / JPG / WebP / SVG）</span>
-                            <span class="text-[11px] text-slate-500 mt-1">系統會自動置中裁切並輸出 512×512 與 180×180 方形圖示</span>
-                            <input type="file" id="icon-image-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleIconImageUpload(event)">
-                        </label>
-                        <div id="icon-upload-filename" class="text-[11px] text-slate-400 truncate">尚未選擇新圖片</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 加入主畫面操作說明 -->
-            <div class="mt-4 p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-[11px] text-slate-400 space-y-1">
-                <div class="font-semibold text-slate-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-info text-tealBrand-400"></i> 如何將圖示加入手機主畫面？
-                </div>
-                <p><strong class="text-slate-300">iPhone / iPad (Safari)：</strong>儲存圖示後，點擊底部「分享」圖示 <i class="fa-solid fa-arrow-up-from-bracket mx-0.5"></i> → 選擇「加入主畫面」。</p>
-                <p><strong class="text-slate-300">Android (Chrome)：</strong>儲存圖示後，點擊右上角選單 <i class="fa-solid fa-ellipsis-vertical mx-0.5"></i> → 選擇「加到主畫面」或「安裝應用程式」。</p>
-            </div>
-
-            <!-- Modal 底部按鈕 -->
-            <div class="mt-5 pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onclick="resetCustomIconToDefault()" class="px-3.5 py-2 rounded-xl border border-slate-700 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 text-xs font-medium transition">
-                    恢復預設圖示
-                </button>
-                <div class="flex gap-2">
-                    <button type="button" onclick="closeIconModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-700 text-xs font-medium transition">
-                        取消
-                    </button>
-                    <button type="button" onclick="saveCustomIconSettings()" class="px-4 py-2 rounded-xl bg-tealBrand-600 hover:bg-tealBrand-500 text-white text-xs font-semibold transition shadow-md flex items-center gap-1.5">
-                        <i class="fa-solid fa-check"></i> 套用並儲存圖示
-                    </button>
-                </div>
-            </div>
+    <!-- 進度總覽與控制面板卡片 -->
+    <section class="bg-[#131c2e] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <!-- 進度標題與完成比率 -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 id="progress-title" class="text-base sm:text-lg font-bold text-slate-100">國內旅遊打包進度</h1>
+          <span id="progress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-950/90 text-teal-400 border border-teal-700/50">
+            0/11 完成
+          </span>
         </div>
+        <span id="progress-percent" class="text-lg sm:text-xl font-bold text-teal-400 tabular-nums">0%</span>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="w-full h-2.5 bg-[#0b1120] rounded-full overflow-hidden border border-slate-800/80">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
+
+      <!-- 搜尋攜帶物品輸入框 -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="搜尋攜帶物品..."
+          class="w-full bg-[#0b1120] text-sm text-slate-100 placeholder-slate-500 pl-10 pr-9 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-teal-500/70 transition"
+        />
+        <button
+          id="btn-clear-search"
+          type="button"
+          aria-label="清除搜尋"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 篩選狀態切換：全部 / 未完成 / 已完成 -->
+      <div class="grid grid-cols-3 bg-[#0b1120] p-1 rounded-xl border border-slate-800/90">
+        <button type="button" data-filter="all" class="filter-btn py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-[#1e293b] text-slate-100 shadow-sm">
+          全部
+        </button>
+        <button type="button" data-filter="unchecked" class="filter-btn py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-400 hover:text-slate-200">
+          未完成
+        </button>
+        <button type="button" data-filter="checked" class="filter-btn py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-400 hover:text-slate-200">
+          已完成
+        </button>
+      </div>
+
+      <!-- 操作按鈕列：一鍵清除勾選 / + 新增分類 -->
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          id="btn-uncheck-all"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1e293b]/90 hover:bg-slate-700 active:scale-[0.98] border border-slate-700/70 text-xs sm:text-sm font-medium text-slate-200 transition"
+        >
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/>
+          </svg>
+          <span>一鍵清除勾選</span>
+        </button>
+
+        <button
+          id="btn-add-category"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#149e89] hover:bg-teal-500 active:scale-[0.98] text-xs sm:text-sm font-semibold text-white shadow-md shadow-teal-900/30 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>新增分類</span>
+        </button>
+      </div>
+
+      <!-- 右下角還原預設連結 -->
+      <div class="flex justify-end pt-0.5">
+        <button
+          id="btn-reset-default"
+          type="button"
+          class="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-rose-400 transition py-1"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          <span>還原目前版本預設</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 分類卡片清單容器 -->
+    <div id="categories-container" class="space-y-4"></div>
+
+    <!-- 搜尋無結果提示 -->
+    <div id="empty-state" class="hidden bg-[#131c2e] border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+      <p class="text-slate-300 font-medium text-sm">找不到符合條件的物品</p>
+      <p class="text-slate-500 text-xs">試試看清除搜尋關鍵字或切換「全部」篩選條件</p>
     </div>
+  </main>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-slate-200 text-xs px-4 py-2.5 rounded-xl shadow-xl z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-tealBrand-400"></i>
-        <span id="toast-msg">操作成功</span>
+  <!-- 隱藏的檔案匯入 Input（供匯入 JSON 使用） -->
+  <input id="file-import-input" type="file" accept=".json,application/json" class="hidden" />
+  <!-- 隱藏的圖片上傳 Input（供自訂桌面 Icon 使用） -->
+  <input id="icon-image-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- 自訂主畫面桌面 Icon 設定 Modal -->
+  <div id="icon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#131c2e] border border-slate-700/80 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-100">自訂主畫面桌面 Icon</h3>
+          <p class="text-xs text-slate-400 mt-0.5">自訂加入 iPhone 桌面時的圖示與 App 名稱</p>
+        </div>
+        <button id="btn-close-icon-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 overflow-y-auto pr-0.5">
+        <!-- 即時 Icon 預覽與上傳圖片按鈕 -->
+        <div class="flex items-center gap-4 bg-[#0b1120] p-3.5 rounded-2xl border border-slate-800">
+          <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-lg border border-slate-700/80 shrink-0 bg-slate-800 flex items-center justify-center">
+            <img id="icon-modal-preview" alt="桌面圖示預覽" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <p class="text-xs font-medium text-slate-200">上傳照片或選擇下方預設圖示</p>
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="btn-upload-custom-icon"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs font-semibold text-white transition"
+              >
+                選擇手機照片
+              </button>
+              <button
+                id="btn-reset-custom-icon"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition"
+              >
+                恢復預設
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主畫面 App 名稱設定 -->
+        <div class="space-y-1.5">
+          <label for="custom-app-title-input" class="block text-xs font-semibold text-slate-300">
+            主畫面 App 顯示名稱
+          </label>
+          <input
+            id="custom-app-title-input"
+            type="text"
+            maxlength="20"
+            placeholder="旅遊打包"
+            class="w-full bg-[#0b1120] text-sm text-slate-100 placeholder-slate-500 px-3.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-teal-500"
+          />
+        </div>
+
+        <!-- 內建預設旅遊圖示與背景色盤 -->
+        <div class="space-y-2">
+          <span class="block text-xs font-semibold text-slate-300">快速套用預設旅遊圖示</span>
+          <div id="preset-icons-grid" class="grid grid-cols-6 gap-2"></div>
+        </div>
+
+        <!-- 預設背景漸層配色 -->
+        <div class="space-y-2">
+          <span class="block text-xs font-semibold text-slate-300">圖示背景配色（套用於預設圖示）</span>
+          <div id="preset-colors-grid" class="grid grid-cols-6 gap-2"></div>
+        </div>
+
+        <!-- iOS 加入主畫面操作說明 -->
+        <div class="text-xs text-slate-300 leading-relaxed bg-teal-950/35 p-3 rounded-xl border border-teal-800/50 space-y-1">
+          <p class="font-semibold text-teal-400">📱 如何更新 iPhone 桌面上的圖示？</p>
+          <p class="text-slate-300">1. 點下方「儲存並套用設定」。</p>
+          <p class="text-slate-300">2. 在 <strong>Safari 瀏覽器</strong> 點底部「分享」鈕 <span class="inline-block px-1.5 py-0.5 bg-slate-800 rounded text-[11px]">↑</span> → 選擇「<strong>加入主畫面</strong>」即可顯示新圖示（已建立的舊捷徑需重新加入才會換圖）。</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-800">
+        <button
+          id="btn-cancel-icon-modal"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-300 transition"
+        >
+          取消
+        </button>
+        <button
+          id="btn-save-icon-settings"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs sm:text-sm font-semibold text-white transition"
+        >
+          儲存並套用設定
+        </button>
+      </div>
     </div>
-
-    <footer class="mt-12 text-center text-xs text-slate-500">
-        <p>© PackSmart Travel Checklist - 暗黑簡約版</p>
-    </footer>
-
-    <!-- JavaScript Logic -->
-    <script>
-        // Preset Standard Defaults
-        const DEFAULT_DATA = {
-            domestic: [
-                {
-                    id: 'dom_cat_1',
-                    name: '重要證件與隨身卡片',
-                    items: [
-                        { id: 'item_1', name: '身分證 / 健保卡', checked: false },
-                        { id: 'item_2', name: '駕照 / 汽機車執照', checked: false },
-                        { id: 'item_3', name: '現金 / 常用信用卡', checked: false },
-                        { id: 'item_4', name: '家門鑰匙 / 車鑰匙', checked: false }
-                    ]
-                },
-                {
-                    id: 'dom_cat_2',
-                    name: '3C 設備與線材',
-                    items: [
-                        { id: 'item_5', name: '智慧型手機', checked: false },
-                        { id: 'item_6', name: '充電線 / 多孔充電頭', checked: false },
-                        { id: 'item_7', name: '行動電源 (PowerBank)', checked: false },
-                        { id: 'item_8', name: '無線藍芽耳機', checked: false }
-                    ]
-                },
-                {
-                    id: 'dom_cat_3',
-                    name: '個人盥洗與衣物',
-                    items: [
-                        { id: 'item_9', name: '替換衣物 / 內衣褲', checked: false },
-                        { id: 'item_10', name: '個人牙刷牙膏 / 盥洗套組', checked: false },
-                        { id: 'item_11', name: '護膚保養品 / 防曬乳', checked: false }
-                    ]
-                }
-            ],
-            international: [
-                {
-                    id: 'int_cat_1',
-                    name: '國外必備重點證件',
-                    items: [
-                        { id: 'item_101', name: '護照 (檢查效期>6個月)', checked: false },
-                        { id: 'item_102', name: '目的國簽證 / 電子簽列印本', checked: false },
-                        { id: 'item_103', name: '機票確認單 / 飯店預約單', checked: false },
-                        { id: 'item_104', name: '外幣現金 / 雙幣信用卡', checked: false }
-                    ]
-                },
-                {
-                    id: 'int_cat_2',
-                    name: '國外通訊與插座',
-                    items: [
-                        { id: 'item_106', name: '網卡 (SIM/eSIM) / 退卡針', checked: false },
-                        { id: 'item_107', name: '萬國轉接頭', checked: false },
-                        { id: 'item_108', name: '行動電源 (放隨身行李登機)', checked: false }
-                    ]
-                },
-                {
-                    id: 'int_cat_3',
-                    name: '搭機與常備藥品',
-                    items: [
-                        { id: 'item_110', name: '飛行頸枕 / 遮光眼罩 / 耳塞', checked: false },
-                        { id: 'item_112', name: '個人常備藥 (感冒/腸胃/止痛藥)', checked: false }
-                    ]
-                }
-            ]
-        };
-
-        // App State
-        let currentTab = 'domestic'; 
-        let currentFilter = 'all'; // 'all', 'pending', 'completed'
-        let searchQuery = '';
-        let appData = { domestic: [], international: [] };
-
-        // 自訂主畫面圖示預設設定與預設選項
-        const ICON_STORAGE_KEY = 'packsmart_custom_icon_config_v1';
-        const DEFAULT_ICON_CONFIG = {
-            mode: 'badge', // 'badge' | 'upload'
-            glyph: '✈️',
-            label: 'PackSmart 清單',
-            bgColor: '#0d9488',
-            accentColor: '#0ea5e9',
-            uploadedDataUrl: ''
-        };
-        const ICON_PRESETS = [
-            { glyph: '✈️', label: '飛行旅途' },
-            { glyph: '🧳', label: '行李箱' },
-            { glyph: '🗺️', label: '地圖探索' },
-            { glyph: '🏕️', label: '露營戶外' },
-            { glyph: '🎒', label: '背包客' },
-            { glyph: '📷', label: '影像紀錄' },
-            { glyph: '🛂', label: '護照證件' },
-            { glyph: '🏖️', label: '海島度假' },
-            { glyph: '🏔️', label: '高山健行' },
-            { glyph: '🚆', label: '鐵道旅行' },
-            { glyph: '💊', label: '隨身醫藥' },
-            { glyph: '🔌', label: '3C 配件' }
-        ];
-
-        let savedIconConfig = JSON.parse(JSON.stringify(DEFAULT_ICON_CONFIG));
-        let draftIconConfig = JSON.parse(JSON.stringify(DEFAULT_ICON_CONFIG));
-        let currentManifestBlobUrl = null;
-
-        // Initial setup
-        window.addEventListener('DOMContentLoaded', () => {
-            loadDataFromStorage();
-            loadIconConfigFromStorage();
-            renderIconPresetButtons();
-            applyIconConfigToDocument(savedIconConfig);
-            switchTab('domestic');
-        });
-
-        // Storage Operations
-        function loadDataFromStorage() {
-            const saved = localStorage.getItem('packsmart_dark_checklist_data');
-            if (saved) {
-                try {
-                    appData = JSON.parse(saved);
-                } catch (e) {
-                    console.error("Storage corrupted, loading default", e);
-                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                }
-            } else {
-                appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                saveDataToStorage();
-            }
-        }
-
-        function saveDataToStorage() {
-            localStorage.setItem('packsmart_dark_checklist_data', JSON.stringify(appData));
-            updateProgress();
-        }
-
-        // Tab Switching
-        function switchTab(tab) {
-            currentTab = tab;
-            const domTab = document.getElementById('tab-domestic');
-            const intTab = document.getElementById('tab-international');
-            const progressTitle = document.getElementById('progress-title');
-
-            if (tab === 'domestic') {
-                domTab.className = "flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-tealBrand-600 text-white shadow";
-                intTab.className = "flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-slate-200";
-                progressTitle.textContent = "國內旅遊打包進度";
-            } else {
-                intTab.className = "flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-accentSky-500 text-white shadow";
-                domTab.className = "flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-slate-200";
-                progressTitle.textContent = "國外旅遊打包進度";
-            }
-
-            renderCategories();
-        }
-
-        // Search & Filter Controllers
-        function handleSearch(val) {
-            searchQuery = val.trim().toLowerCase();
-            renderCategories();
-        }
-
-        function setFilter(filterType) {
-            currentFilter = filterType;
-            ['all', 'pending', 'completed'].forEach(f => {
-                const btn = document.getElementById(`filter-${f}`);
-                if (f === filterType) {
-                    btn.className = "flex-1 sm:flex-initial px-3 py-1 rounded-lg text-xs font-medium transition text-white bg-slate-700 shadow-sm";
-                } else {
-                    btn.className = "flex-1 sm:flex-initial px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
-                }
-            });
-            renderCategories();
-        }
-
-        // Main Render Logic
-        function renderCategories() {
-            const container = document.getElementById('categories-container');
-            const emptyState = document.getElementById('empty-state');
-            const categories = appData[currentTab] || [];
-
-            container.innerHTML = '';
-            let totalRenderedItems = 0;
-
-            categories.forEach(cat => {
-                // Filter Items based on search and status filter
-                const filteredItems = cat.items.filter(item => {
-                    const matchesSearch = item.name.toLowerCase().includes(searchQuery);
-                    let matchesFilter = true;
-                    if (currentFilter === 'pending') matchesFilter = !item.checked;
-                    if (currentFilter === 'completed') matchesFilter = item.checked;
-                    return matchesSearch && matchesFilter;
-                });
-
-                // Skip rendering empty categories when filtering or searching
-                if ((searchQuery || currentFilter !== 'all') && filteredItems.length === 0) {
-                    return;
-                }
-
-                totalRenderedItems += filteredItems.length;
-
-                const catCard = document.createElement('div');
-                catCard.className = "bg-slate-800/70 border border-slate-700/70 rounded-2xl p-5 shadow-lg transition hover:border-slate-600";
-
-                const itemsCount = cat.items.length;
-                const checkedCount = cat.items.filter(i => i.checked).length;
-
-                catCard.innerHTML = `
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/60">
-                        <div class="flex items-center gap-2 flex-1 mr-2">
-                            <i class="fa-solid fa-folder-open text-tealBrand-400"></i>
-                            <h3 class="font-bold text-slate-100 text-sm sm:text-base flex-1 hover:text-tealBrand-400 cursor-pointer" onclick="promptEditCategory('${cat.id}')">
-                                ${escapeHtml(cat.name)}
-                            </h3>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-900/80 text-slate-400 font-normal border border-slate-700">
-                                ${checkedCount}/${itemsCount}
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <button onclick="promptEditCategory('${cat.id}')" title="修改標題" class="p-1.5 text-slate-400 hover:text-tealBrand-400 rounded-lg hover:bg-slate-700 transition">
-                                <i class="fa-solid fa-pen text-xs"></i>
-                            </button>
-                            <button onclick="confirmDeleteCategory('${cat.id}')" title="刪除分類" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700 transition">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Items List -->
-                    <div class="space-y-1.5 mb-3">
-                        ${filteredItems.length === 0 ? '<p class="text-xs text-slate-500 py-2 text-center">無符合條件的項目</p>' : ''}
-                        ${filteredItems.map(item => `
-                            <div class="group flex items-center justify-between p-2 rounded-xl hover:bg-slate-900/40 transition border border-transparent hover:border-slate-700/50">
-                                <div class="flex items-center gap-3 flex-1 min-w-0">
-                                    <input type="checkbox" id="chk-${item.id}" class="checkbox-custom hidden" ${item.checked ? 'checked' : ''} onchange="toggleItemCheck('${cat.id}', '${item.id}')">
-                                    <label for="chk-${item.id}" class="flex items-center gap-3 cursor-pointer w-full select-none truncate">
-                                        <div class="w-5 h-5 rounded-md border-2 border-slate-600 flex items-center justify-center transition bg-slate-900 group-hover:border-tealBrand-400 flex-shrink-0">
-                                            <i class="fa-solid fa-check text-xs text-tealBrand-400 checkmark-icon opacity-0 transition-opacity"></i>
-                                        </div>
-                                        <span class="item-text text-slate-200 text-xs sm:text-sm truncate font-medium transition">${escapeHtml(item.name)}</span>
-                                    </label>
-                                </div>
-                                <div class="opacity-100 sm:opacity-0 group-hover:opacity-100 transition flex items-center gap-1 pl-2">
-                                    <button onclick="promptEditItem('${cat.id}', '${item.id}')" class="p-1 text-slate-500 hover:text-tealBrand-400 transition">
-                                        <i class="fa-solid fa-pen text-xs"></i>
-                                    </button>
-                                    <button onclick="deleteItem('${cat.id}', '${item.id}')" class="p-1 text-slate-500 hover:text-rose-400 transition">
-                                        <i class="fa-solid fa-xmark text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-
-                    <!-- Item Input Form -->
-                    <form onsubmit="handleAddItem(event, '${cat.id}')" class="flex gap-2 pt-1">
-                        <input type="text" id="input-new-item-${cat.id}" placeholder="新增攜帶物品..." class="flex-1 bg-slate-900/90 text-xs px-3 py-2 rounded-xl border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-tealBrand-500 transition">
-                        <button type="submit" class="px-3 py-2 bg-slate-700 hover:bg-tealBrand-600 text-slate-200 hover:text-white text-xs font-semibold rounded-xl transition flex items-center gap-1">
-                            <i class="fa-solid fa-plus text-xs"></i> 新增
-                        </button>
-                    </form>
-                `;
-
-                container.appendChild(catCard);
-            });
-
-            if (categories.length === 0 || (searchQuery && totalRenderedItems === 0)) {
-                emptyState.classList.remove('hidden');
-            } else {
-                emptyState.classList.add('hidden');
-            }
-
-            updateProgress();
-        }
-
-        // Calculate Global Progress
-        function updateProgress() {
-            const categories = appData[currentTab] || [];
-            let total = 0;
-            let checked = 0;
-
-            categories.forEach(cat => {
-                total += cat.items.length;
-                checked += cat.items.filter(i => i.checked).length;
-            });
-
-            const percentage = total === 0 ? 0 : Math.round((checked / total) * 100);
-
-            document.getElementById('progress-badge').textContent = `${checked}/${total} 完成`;
-            document.getElementById('progress-percentage').textContent = `${percentage}%`;
-            document.getElementById('progress-fill').style.width = `${percentage}%`;
-        }
-
-        // Checkbox & CRUD Operations
-        function toggleItemCheck(catId, itemId) {
-            const cat = appData[currentTab].find(c => c.id === catId);
-            if (cat) {
-                const item = cat.items.find(i => i.id === itemId);
-                if (item) {
-                    item.checked = !item.checked;
-                    saveDataToStorage();
-                    renderCategories();
-                }
-            }
-        }
-
-        function handleAddItem(e, catId) {
-            e.preventDefault();
-            const input = document.getElementById(`input-new-item-${catId}`);
-            const val = input.value.trim();
-
-            if (!val) return;
-
-            const cat = appData[currentTab].find(c => c.id === catId);
-            if (cat) {
-                cat.items.push({
-                    id: 'item_' + Date.now() + Math.random().toString(36).substr(2, 3),
-                    name: val,
-                    checked: false
-                });
-                saveDataToStorage();
-                renderCategories();
-                showToast("已成功新增項目");
-            }
-        }
-
-        function deleteItem(catId, itemId) {
-            const cat = appData[currentTab].find(c => c.id === catId);
-            if (cat) {
-                cat.items = cat.items.filter(i => i.id !== itemId);
-                saveDataToStorage();
-                renderCategories();
-                showToast("已刪除項目");
-            }
-        }
-
-        function promptEditItem(catId, itemId) {
-            const cat = appData[currentTab].find(c => c.id === catId);
-            if (!cat) return;
-            const item = cat.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            showModal({
-                title: "編輯項目名稱",
-                desc: "修改該攜帶物品名稱：",
-                defaultValue: item.name,
-                onConfirm: (newVal) => {
-                    if (newVal.trim()) {
-                        item.name = newVal.trim();
-                        saveDataToStorage();
-                        renderCategories();
-                        showToast("已更新項目名稱");
-                    }
-                }
-            });
-        }
-
-        function promptAddCategory() {
-            showModal({
-                title: "新增清單分類",
-                desc: "請輸入分類標題（如：攝影器材、防曬用品）：",
-                defaultValue: "",
-                onConfirm: (catName) => {
-                    if (catName.trim()) {
-                        appData[currentTab].push({
-                            id: 'cat_' + Date.now(),
-                            name: catName.trim(),
-                            items: []
-                        });
-                        saveDataToStorage();
-                        renderCategories();
-                        showToast("已新增分類");
-                    }
-                }
-            });
-        }
-
-        function promptEditCategory(catId) {
-            const cat = appData[currentTab].find(c => c.id === catId);
-            if (!cat) return;
-
-            showModal({
-                title: "修改分類標題",
-                desc: "請輸入新的分類名稱：",
-                defaultValue: cat.name,
-                onConfirm: (newName) => {
-                    if (newName.trim()) {
-                        cat.name = newName.trim();
-                        saveDataToStorage();
-                        renderCategories();
-                        showToast("分類標題已更新");
-                    }
-                }
-            });
-        }
-
-        function confirmDeleteCategory(catId) {
-            const cat = appData[currentTab].find(c => c.id === catId);
-            if (!cat) return;
-
-            showModal({
-                title: `刪除「${cat.name}」？`,
-                desc: "警告：這將會一併刪除該分類下的所有包含項目。",
-                showInput: false,
-                onConfirm: () => {
-                    appData[currentTab] = appData[currentTab].filter(c => c.id !== catId);
-                    saveDataToStorage();
-                    renderCategories();
-                    showToast("分類已刪除");
-                }
-            });
-        }
-
-        function clearAllChecks() {
-            const categories = appData[currentTab] || [];
-            let count = 0;
-            categories.forEach(cat => {
-                cat.items.forEach(item => {
-                    if (item.checked) count++;
-                    item.checked = false;
-                });
-            });
-
-            if (count === 0) {
-                showToast("目前沒有被勾選的項目");
-                return;
-            }
-
-            saveDataToStorage();
-            renderCategories();
-            showToast("已清除所有勾選狀態");
-        }
-
-        function confirmResetToDefault() {
-            showModal({
-                title: "還原預設清單？",
-                desc: "這會重置目前頁面的所有分類與勾選記錄，確定還原？",
-                showInput: false,
-                onConfirm: () => resetToDefault()
-            });
-        }
-
-        function resetToDefault() {
-            appData[currentTab] = JSON.parse(JSON.stringify(DEFAULT_DATA[currentTab]));
-            saveDataToStorage();
-            renderCategories();
-            showToast("已還原預設清單");
-        }
-
-        // Backup Export / Import
-        function exportJSON() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
-            const dlAnchorElem = document.createElement('a');
-            dlAnchorElem.setAttribute("href", dataStr);
-            dlAnchorElem.setAttribute("download", `packsmart_backup_${new Date().toISOString().slice(0,10)}.json`);
-            document.body.appendChild(dlAnchorElem);
-            dlAnchorElem.click();
-            dlAnchorElem.remove();
-            showToast("已匯出清單備份 JSON");
-        }
-
-        function triggerImport() {
-            document.getElementById('json-file-input').click();
-        }
-
-        function importJSON(event) {
-            const fileReader = new FileReader();
-            fileReader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (imported.domestic && imported.international) {
-                        appData = imported;
-                        saveDataToStorage();
-                        renderCategories();
-                        showToast("成功匯入清單資料！");
-                    } else {
-                        showToast("檔案格式不相符");
-                    }
-                } catch (err) {
-                    showToast("讀取 JSON 檔案失敗");
-                }
-            };
-            if (event.target.files[0]) {
-                fileReader.readAsText(event.target.files[0]);
-            }
-        }
-
-        // Modal Utility
-        function showModal({ title, desc, defaultValue = "", showInput = true, onConfirm }) {
-            const backdrop = document.getElementById('modal-backdrop');
-            const box = document.getElementById('modal-box');
-            const titleEl = document.getElementById('modal-title');
-            const descEl = document.getElementById('modal-desc');
-            const inputContainer = document.getElementById('modal-input-container');
-            const inputEl = document.getElementById('modal-input');
-            const confirmBtn = document.getElementById('modal-btn-confirm');
-
-            titleEl.textContent = title;
-            descEl.textContent = desc;
-
-            if (showInput) {
-                inputContainer.classList.remove('hidden');
-                inputEl.value = defaultValue;
-                setTimeout(() => inputEl.focus(), 100);
-            } else {
-                inputContainer.classList.add('hidden');
-            }
-
-            confirmBtn.onclick = () => {
-                const val = inputEl.value;
-                closeModal();
-                if (onConfirm) onConfirm(val);
-            };
-
-            backdrop.classList.remove('hidden');
-            setTimeout(() => {
-                box.classList.remove('scale-95', 'opacity-0');
-                box.classList.add('scale-100', 'opacity-100');
-            }, 10);
-        }
-
-        function closeModal() {
-            const backdrop = document.getElementById('modal-backdrop');
-            const box = document.getElementById('modal-box');
-            box.classList.remove('scale-100', 'opacity-100');
-            box.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => backdrop.classList.add('hidden'), 200);
-        }
-
-        // Toast Feedback
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2200);
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        // ==========================================
-        // 自訂主畫面圖示 (Custom Home Screen Icon)
-        // ==========================================
-
-        /**
-         * 從 LocalStorage 讀取自訂圖示設定
-         */
-        function loadIconConfigFromStorage() {
-            try {
-                const raw = localStorage.getItem(ICON_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    savedIconConfig = {
-                        ...DEFAULT_ICON_CONFIG,
-                        ...parsed
-                    };
-                } else {
-                    savedIconConfig = JSON.parse(JSON.stringify(DEFAULT_ICON_CONFIG));
-                }
-            } catch (err) {
-                console.error('讀取主畫面圖示設定失敗，改用預設值：', err);
-                savedIconConfig = JSON.parse(JSON.stringify(DEFAULT_ICON_CONFIG));
-            }
-        }
-
-        /**
-         * 儲存自訂圖示設定至 LocalStorage
-         */
-        function saveIconConfigToStorage(config) {
-            try {
-                localStorage.setItem(ICON_STORAGE_KEY, JSON.stringify(config));
-            } catch (err) {
-                console.error('儲存主畫面圖示設定失敗：', err);
-                showToast('圖片過大導致無法寫入本機儲存空間');
-            }
-        }
-
-        /**
-         * 產生預設圖示快速選擇按鈕
-         */
-        function renderIconPresetButtons() {
-            const grid = document.getElementById('icon-preset-grid');
-            if (!grid) return;
-
-            grid.innerHTML = ICON_PRESETS.map(preset => `
-                <button type="button" onclick="selectPresetGlyph('${escapeHtml(preset.glyph)}')" title="${escapeHtml(preset.label)}"
-                    class="h-9 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 hover:border-tealBrand-500 text-base flex items-center justify-center transition active:scale-95">
-                    ${preset.glyph}
-                </button>
-            `).join('');
-        }
-
-        /**
-         * 點擊預設圖示時更新草稿字元並切換至徽章模式
-         */
-        function selectPresetGlyph(glyph) {
-            draftIconConfig.glyph = glyph;
-            draftIconConfig.mode = 'badge';
-            const glyphInput = document.getElementById('icon-custom-glyph');
-            if (glyphInput) glyphInput.value = glyph;
-            switchIconDesignerMode('badge');
-            onIconDesignerChange();
-        }
-
-        /**
-         * 開啟自訂主畫面圖示設定視窗
-         */
-        function openIconModal() {
-            draftIconConfig = JSON.parse(JSON.stringify(savedIconConfig));
-            syncDesignerInputsFromDraft();
-            switchIconDesignerMode(draftIconConfig.mode || 'badge');
-            updateIconLivePreview();
-
-            const backdrop = document.getElementById('icon-modal-backdrop');
-            const box = document.getElementById('icon-modal-box');
-            backdrop.classList.remove('hidden');
-            setTimeout(() => {
-                box.classList.remove('scale-95', 'opacity-0');
-                box.classList.add('scale-100', 'opacity-100');
-            }, 10);
-        }
-
-        /**
-         * 關閉自訂主畫面圖示設定視窗
-         */
-        function closeIconModal() {
-            const backdrop = document.getElementById('icon-modal-backdrop');
-            const box = document.getElementById('icon-modal-box');
-            box.classList.remove('scale-100', 'opacity-100');
-            box.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => backdrop.classList.add('hidden'), 200);
-        }
-
-        /**
-         * 將草稿設定同步填入表單控制項
-         */
-        function syncDesignerInputsFromDraft() {
-            document.getElementById('icon-custom-glyph').value = draftIconConfig.glyph || '✈️';
-            document.getElementById('icon-app-label').value = draftIconConfig.label || 'PackSmart 清單';
-            document.getElementById('icon-bg-color').value = draftIconConfig.bgColor || '#0d9488';
-            document.getElementById('icon-accent-color').value = draftIconConfig.accentColor || '#0ea5e9';
-            document.getElementById('icon-bg-color-hex').textContent = draftIconConfig.bgColor || '#0d9488';
-            document.getElementById('icon-accent-color-hex').textContent = draftIconConfig.accentColor || '#0ea5e9';
-
-            const fileLabel = document.getElementById('icon-upload-filename');
-            if (fileLabel) {
-                fileLabel.textContent = draftIconConfig.uploadedDataUrl ? '已載入自訂圖片（可重新選擇替換）' : '尚未選擇新圖片';
-            }
-        }
-
-        /**
-         * 切換徽章設計與上傳圖片模式
-         */
-        function switchIconDesignerMode(mode) {
-            draftIconConfig.mode = mode === 'upload' ? 'upload' : 'badge';
-
-            const badgeBtn = document.getElementById('icon-mode-badge');
-            const uploadBtn = document.getElementById('icon-mode-upload');
-            const badgePanel = document.getElementById('icon-panel-badge');
-            const uploadPanel = document.getElementById('icon-panel-upload');
-
-            if (draftIconConfig.mode === 'badge') {
-                badgeBtn.className = 'py-1.5 rounded-lg text-xs font-semibold transition bg-tealBrand-600 text-white';
-                uploadBtn.className = 'py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
-                badgePanel.classList.remove('hidden');
-                uploadPanel.classList.add('hidden');
-            } else {
-                uploadBtn.className = 'py-1.5 rounded-lg text-xs font-semibold transition bg-tealBrand-600 text-white';
-                badgeBtn.className = 'py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
-                uploadPanel.classList.remove('hidden');
-                badgePanel.classList.add('hidden');
-            }
-
-            updateIconLivePreview();
-        }
-
-        /**
-         * 當設計表單輸入變更時更新草稿與即時預覽
-         */
-        function onIconDesignerChange() {
-            const glyphVal = document.getElementById('icon-custom-glyph').value.trim();
-            const labelVal = document.getElementById('icon-app-label').value.trim();
-            const bgColorVal = document.getElementById('icon-bg-color').value;
-            const accentColorVal = document.getElementById('icon-accent-color').value;
-
-            draftIconConfig.glyph = glyphVal || '✈️';
-            draftIconConfig.label = labelVal || 'PackSmart 清單';
-            draftIconConfig.bgColor = bgColorVal;
-            draftIconConfig.accentColor = accentColorVal;
-
-            document.getElementById('icon-bg-color-hex').textContent = bgColorVal;
-            document.getElementById('icon-accent-color-hex').textContent = accentColorVal;
-
-            updateIconLivePreview();
-        }
-
-        /**
-         * 處理使用者上傳自訂圖片，並置中裁切轉為正方形 Data URL
-         */
-        function handleIconImageUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    try {
-                        // 先將上傳圖片正規化為 512x512 置中裁切方形 Data URL 以便儲存與預覽
-                        const squareDataUrl = renderConfigToSquareDataUrl({
-                            ...draftIconConfig,
-                            mode: 'upload',
-                            uploadedDataUrl: e.target.result
-                        }, 512);
-
-                        draftIconConfig.mode = 'upload';
-                        draftIconConfig.uploadedDataUrl = squareDataUrl;
-
-                        const fileLabel = document.getElementById('icon-upload-filename');
-                        if (fileLabel) {
-                            fileLabel.textContent = `已選擇：${file.name}`;
-                        }
-                        updateIconLivePreview();
-                        showToast('圖片已裁切為正方形圖示');
-                    } catch (err) {
-                        console.error('處理上傳圖片失敗：', err);
-                        showToast('圖片處理失敗，請嘗試其他檔案');
-                    }
-                };
-                img.onerror = function() {
-                    showToast('無法讀取此圖片檔案');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        /**
-         * 依據圖示設定與指定尺寸（如 512 或 180）繪製 Canvas 並回傳 PNG Data URL
-         */
-        function renderConfigToSquareDataUrl(config, size = 512) {
+  </div>
+
+  <!-- 通用輸入 / 確認對話框 Modal -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-[#131c2e] border border-slate-700/80 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4 animate-[fadeIn_0.15s_ease-out]">
+      <h3 id="modal-title" class="text-base font-bold text-slate-100">標題</h3>
+      <p id="modal-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed hidden"></p>
+      <div id="modal-input-wrap" class="hidden">
+        <input
+          id="modal-input"
+          type="text"
+          class="w-full bg-[#0b1120] text-sm text-slate-100 px-3.5 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-teal-500"
+        />
+      </div>
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button
+          id="modal-cancel"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-300 transition"
+        >
+          取消
+        </button>
+        <button
+          id="modal-confirm"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs sm:text-sm font-semibold text-white transition"
+        >
+          確定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 備份與還原中心 Modal（解決 iOS 主畫面 Web App 下載看不到檔案的雙保險） -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#131c2e] border border-slate-700/80 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-100">備份與還原中心</h3>
+          <p class="text-xs text-slate-400 mt-0.5">支援檔案匯出，或直接複製／貼上 JSON 文字備份</p>
+        </div>
+        <button id="btn-close-backup-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 模式切換分頁：匯出備份 / 貼上還原 -->
+      <div class="grid grid-cols-2 bg-[#0b1120] p-1 rounded-xl border border-slate-800">
+        <button id="backup-subtab-export" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-[#1e293b] text-teal-400">
+          匯出／複製備份
+        </button>
+        <button id="backup-subtab-import" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200">
+          貼上／匯入還原
+        </button>
+      </div>
+
+      <!-- 子分頁 1：匯出與複製 JSON -->
+      <div id="backup-panel-export" class="space-y-3 overflow-y-auto">
+        <p class="text-xs text-slate-300 leading-relaxed bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+          💡 <span class="text-teal-400 font-medium">iPhone 主畫面小提示：</span>點「下載 / 分享 JSON 檔」時，若跳出系統分享選單，請選<strong class="text-white">「儲存到檔案」</strong>即可存進「檔案」App；也可直接複製下方文字保存至備忘錄。
+        </p>
+        <textarea
+          id="export-json-preview"
+          readonly
+          rows="7"
+          class="w-full bg-[#0b1120] text-[11px] font-mono text-slate-300 p-3 rounded-xl border border-slate-800 focus:outline-none resize-none"
+        ></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btn-modal-copy-json"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition"
+          >
+            複製 JSON 文字
+          </button>
+          <button
+            id="btn-modal-download-json"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs font-semibold text-white transition"
+          >
+            下載 / 分享 JSON 檔
+          </button>
+        </div>
+      </div>
+
+      <!-- 子分頁 2：貼上 JSON 還原或挑選檔案 -->
+      <div id="backup-panel-import" class="hidden space-y-3 overflow-y-auto">
+        <p class="text-xs text-slate-400">
+          你可以選擇先前匯出的 <code class="text-teal-400">.json</code> 檔案，或直接將備份的 JSON 文字貼入下方欄位還原：
+        </p>
+        <textarea
+          id="import-json-textarea"
+          rows="7"
+          placeholder='請在此貼上 JSON 備份內容（例如 {"version":1, ...}）'
+          class="w-full bg-[#0b1120] text-xs font-mono text-slate-100 placeholder-slate-600 p-3 rounded-xl border border-slate-700 focus:outline-none focus:border-teal-500 resize-none"
+        ></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btn-modal-pick-file"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition"
+          >
+            選擇 .json 檔案
+          </button>
+          <button
+            id="btn-modal-apply-paste"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs font-semibold text-white transition"
+          >
+            從貼上文字還原
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部浮動 Toast 提示訊息 -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 max-w-[92vw]"
+  >
+    <div class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#182338]/95 border border-slate-700/90 shadow-2xl backdrop-blur-md">
+      <span id="toast-icon" class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </span>
+      <span id="toast-message" class="text-xs sm:text-sm font-medium text-slate-100 whitespace-nowrap">已匯出清單備份 JSON</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 預設旅遊清單資料結構（國內旅遊 / 國外旅遊各自獨立儲存）
+     */
+    const STORAGE_KEY = 'travel_packing_checklist_v1';
+    const ICON_STORAGE_KEY = 'travel_packing_custom_icon_v1';
+
+    const PRESET_ICONS = [
+      { id: 'plane', emoji: '✈️', label: '飛機' },
+      { id: 'luggage', emoji: '🧳', label: '行李箱' },
+      { id: 'passport', emoji: '🛂', label: '護照' },
+      { id: 'globe', emoji: '🌍', label: '地球' },
+      { id: 'camera', emoji: '📷', label: '相機' },
+      { id: 'camp', emoji: '🏕️', label: '露營' }
+    ];
+
+    const PRESET_GRADIENTS = [
+      { id: 'teal', from: '#22d3ee', to: '#0d9488', label: '青綠' },
+      { id: 'blue', from: '#60a5fa', to: '#2563eb', label: '晴空藍' },
+      { id: 'indigo', from: '#818cf8', to: '#4f46e5', label: '靛紫' },
+      { id: 'rose', from: '#fb7185', to: '#e11d48', label: '珊瑚紅' },
+      { id: 'amber', from: '#fbbf24', to: '#d97706', label: '暖陽橘' },
+      { id: 'slate', from: '#475569', to: '#0f172a', label: '極夜黑' }
+    ];
+
+    let iconSettings = {
+      appTitle: '旅遊打包',
+      customImageDataUrl: '', // 若有上傳照片則存 512x512 PNG DataURL
+      presetEmoji: '✈️',
+      presetGradientId: 'teal'
+    };
+
+    // 編輯中的暫存狀態
+    let draftIconSettings = { ...iconSettings };
+
+    /**
+     * 使用 512x512 Canvas 繪製預設圖示與漸層背景，輸出高品質 PNG DataURL
+     */
+    function renderPresetIconToDataUrl(emoji, gradientId) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const gradObj = PRESET_GRADIENTS.find((g) => g.id === gradientId) || PRESET_GRADIENTS[0];
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, gradObj.from);
+      grad.addColorStop(1, gradObj.to);
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 繪製柔和光澤
+      const radial = ctx.createRadialGradient(140, 120, 20, 256, 256, 420);
+      radial.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      radial.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = radial;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 繪製置中 Emoji
+      ctx.font = '250px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji || '✈️', 256, 272);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * 將使用者上傳的圖片以置中裁切 (Cover) 繪製為 512x512 PNG DataURL
+     */
+    function processUploadedImageToIcon(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
             const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
+            canvas.width = 512;
+            canvas.height = 512;
             const ctx = canvas.getContext('2d');
 
-            ctx.clearRect(0, 0, size, size);
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
 
-            if (config.mode === 'upload' && config.uploadedDataUrl) {
-                // 上傳圖片模式：置中等比填滿正方形 (object-fit: cover)
-                const img = new Image();
-                // 若為同步繪製已載入的 dataURL，使用離線建構或 fallback
-                ctx.fillStyle = config.bgColor || '#0f172a';
-                ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 512, 512);
 
-                // 透過暫存同步繪製輔助函式處理圖片比例
-                drawCoverImageOnCanvas(ctx, config.uploadedDataUrl, size);
-                return canvas.toDataURL('image/png');
-            }
+            resolve(canvas.toDataURL('image/png', 0.92));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-            // 徽章模式：漸層背景 +  subtle 裝飾光暈 + 置中字元/Emoji
-            const grad = ctx.createLinearGradient(0, 0, size, size);
-            grad.addColorStop(0, config.bgColor || '#0d9488');
-            grad.addColorStop(1, config.accentColor || '#0ea5e9');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, size, size);
+    /**
+     * 取得目前生效的 Icon DataURL
+     */
+    function getActiveIconDataUrl(settings = iconSettings) {
+      if (settings.customImageDataUrl) {
+        return settings.customImageDataUrl;
+      }
+      return renderPresetIconToDataUrl(settings.presetEmoji, settings.presetGradientId);
+    }
 
-            // 右上與左下柔和光圈增添立體感
-            const glow1 = ctx.createRadialGradient(size * 0.82, size * 0.18, size * 0.02, size * 0.82, size * 0.18, size * 0.45);
-            glow1.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-            glow1.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = glow1;
-            ctx.fillRect(0, 0, size, size);
+    /**
+     * 套用自訂桌面 Icon 與 App 名稱到網頁 head 與頂部 UI
+     */
+    function applyIconSettingsToDocument() {
+      const dataUrl = getActiveIconDataUrl(iconSettings);
+      const titleText = (iconSettings.appTitle || '旅遊打包').trim() || '旅遊打包';
 
-            const glow2 = ctx.createRadialGradient(size * 0.15, size * 0.85, size * 0.01, size * 0.15, size * 0.85, size * 0.4);
-            glow2.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
-            glow2.addColorStop(1, 'rgba(15, 23, 42, 0)');
-            ctx.fillStyle = glow2;
-            ctx.fillRect(0, 0, size, size);
+      // 更新網頁標題與 iOS apple-mobile-web-app-title
+      document.title = titleText === '旅遊打包' ? '旅遊打包清單' : titleText;
+      const metaTitle = document.getElementById('meta-app-title');
+      if (metaTitle) metaTitle.setAttribute('content', titleText);
 
-            // 繪製中央圖示或 Emoji
-            const glyph = config.glyph || '✈️';
-            const fontSize = Math.round(size * 0.48);
-            ctx.font = `${fontSize}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Inter", sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
-            ctx.shadowBlur = Math.round(size * 0.03);
-            ctx.shadowOffsetY = Math.round(size * 0.015);
-            ctx.fillText(glyph, size / 2, size / 2 + Math.round(size * 0.02));
+      // 更新 apple-touch-icon 與 favicon
+      const appleLink = document.getElementById('apple-touch-icon-link');
+      const favLink = document.getElementById('favicon-link');
+      if (appleLink) appleLink.setAttribute('href', dataUrl);
+      if (favLink) favLink.setAttribute('href', dataUrl);
 
-            return canvas.toDataURL('image/png');
+      // 更新頂部導覽列左側主圖示
+      const headerImg = document.getElementById('header-app-icon-img');
+      const headerDefaultSvg = document.getElementById('header-app-icon-default');
+      if (headerImg && headerDefaultSvg) {
+        headerImg.src = dataUrl;
+        headerImg.classList.remove('hidden');
+        headerDefaultSvg.classList.add('hidden');
+      }
+    }
+
+    function loadIconSettings() {
+      try {
+        const raw = localStorage.getItem(ICON_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          iconSettings = { ...iconSettings, ...parsed };
+        }
+      } catch (err) {
+        console.error('讀取自訂 Icon 設定失敗:', err);
+      }
+      applyIconSettingsToDocument();
+    }
+
+    function saveIconSettings() {
+      try {
+        localStorage.setItem(ICON_STORAGE_KEY, JSON.stringify(iconSettings));
+      } catch (err) {
+        console.error('儲存自訂 Icon 設定失敗:', err);
+        showToast('儲存圖示失敗，請嘗試較小的圖片', 'error');
+      }
+    }
+
+    function getDefaultData() {
+      return {
+        domestic: [
+          {
+            id: 'dom-cat-1',
+            name: '重要證件與隨身卡片',
+            items: [
+              { id: 'dom-item-1', text: '身分證／健保卡', checked: false },
+              { id: 'dom-item-2', text: '駕照／汽機車執照', checked: false },
+              { id: 'dom-item-3', text: '家門鑰匙／車鑰匙', checked: false },
+              { id: 'dom-item-4', text: '錢包', checked: false }
+            ]
+          },
+          {
+            id: 'dom-cat-2',
+            name: '3C 設備與線材',
+            items: [
+              { id: 'dom-item-5', text: '手機充電器', checked: false },
+              { id: 'dom-item-6', text: '行動電源', checked: false },
+              { id: 'dom-item-7', text: '充電線（Type-C / Lightning）', checked: false },
+              { id: 'dom-item-8', text: '耳機', checked: false }
+            ]
+          },
+          {
+            id: 'dom-cat-3',
+            name: '衣物與個人用品',
+            items: [
+              { id: 'dom-item-9', text: '換洗衣物與內衣褲', checked: false },
+              { id: 'dom-item-10', text: '個人常備藥品', checked: false },
+              { id: 'dom-item-11', text: '折疊傘／輕便雨具', checked: false }
+            ]
+          }
+        ],
+        international: [
+          {
+            id: 'intl-cat-1',
+            name: '重要證件與金融',
+            items: [
+              { id: 'intl-item-1', text: '護照（確認效期滿 6 個月以上）', checked: false },
+              { id: 'intl-item-2', text: '簽證／入境申報 QR Code', checked: false },
+              { id: 'intl-item-3', text: '電子機票／住宿訂房憑證', checked: false },
+              { id: 'intl-item-4', text: '外幣現金／海外回饋信用卡', checked: false },
+              { id: 'intl-item-5', text: '海外旅平險保單憑證', checked: false }
+            ]
+          },
+          {
+            id: 'intl-cat-2',
+            name: '3C 設備與海外網路',
+            items: [
+              { id: 'intl-item-6', text: '萬國轉接頭', checked: false },
+              { id: 'intl-item-7', text: '行動電源（須隨身手提上機）', checked: false },
+              { id: 'intl-item-8', text: '手機充電器與充電線', checked: false },
+              { id: 'intl-item-9', text: '海外 SIM 卡／eSIM／Wi-Fi 機', checked: false }
+            ]
+          },
+          {
+            id: 'intl-cat-3',
+            name: '衣物與個人衛生',
+            items: [
+              { id: 'intl-item-10', text: '換洗衣物與保暖外套', checked: false },
+              { id: 'intl-item-11', text: '牙刷牙膏與個人盥洗用品', checked: false },
+              { id: 'intl-item-12', text: '個人常備藥品與暈車藥', checked: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    // 應用程式狀態
+    let appState = {
+      mode: 'domestic', // 'domestic' | 'international'
+      filter: 'all',    // 'all' | 'unchecked' | 'checked'
+      searchQuery: '',
+      data: getDefaultData()
+    };
+
+    /**
+     * 從 localStorage 載入資料，並做結構防呆驗證
+     */
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.domestic) && Array.isArray(parsed.international)) {
+          appState.data = parsed;
+        }
+      } catch (err) {
+        console.error('讀取本地儲存資料失敗:', err);
+      }
+    }
+
+    /**
+     * 儲存資料至 localStorage
+     */
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+      } catch (err) {
+        console.error('寫入本地儲存資料失敗:', err);
+        showToast('儲存失敗，請檢查瀏覽器空間', 'error');
+      }
+    }
+
+    /**
+     * 產生唯一識別碼
+     */
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    /**
+     * 顯示底部 Toast 通知
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toastEl = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      if (type === 'error') {
+        iconEl.className = 'w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
+        iconEl.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+      } else {
+        iconEl.className = 'w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0';
+        iconEl.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+      }
+
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    /**
+     * 通用自訂彈窗（取代原生 alert / confirm / prompt，相容所有手機與網頁 App）
+     */
+    function openDialog({ title, desc = '', showInput = false, defaultValue = '', placeholder = '', confirmText = '確定', danger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('custom-modal');
+        const titleEl = document.getElementById('modal-title');
+        const descEl = document.getElementById('modal-desc');
+        const inputWrap = document.getElementById('modal-input-wrap');
+        const inputEl = document.getElementById('modal-input');
+        const cancelBtn = document.getElementById('modal-cancel');
+        const confirmBtn = document.getElementById('modal-confirm');
+
+        titleEl.textContent = title;
+        if (desc) {
+          descEl.textContent = desc;
+          descEl.classList.remove('hidden');
+        } else {
+          descEl.classList.add('hidden');
         }
 
-        /**
-         * 同步將 Data URL 圖片以 cover 比例繪製至 Canvas
-         */
-        function drawCoverImageOnCanvas(ctx, dataUrl, size) {
-            // 建立同步 Image 物件（Data URL 在同源/本機記憶體中通常立即可用）
-            const img = document.createElement('img');
-            img.src = dataUrl;
-            if (img.width > 0 && img.height > 0) {
-                const scale = Math.max(size / img.width, size / img.height);
-                const drawW = img.width * scale;
-                const drawH = img.height * scale;
-                const offsetX = (size - drawW) / 2;
-                const offsetY = (size - drawH) / 2;
-                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-            } else {
-                ctx.drawImage(img, 0, 0, size, size);
-            }
+        if (showInput) {
+          inputWrap.classList.remove('hidden');
+          inputEl.value = defaultValue;
+          inputEl.placeholder = placeholder;
+        } else {
+          inputWrap.classList.add('hidden');
         }
 
-        /**
-         * 更新 Modal 內的手機主畫面即時預覽
-         */
-        function updateIconLivePreview() {
-            const previewImg = document.getElementById('icon-live-preview-img');
-            const previewLabel = document.getElementById('icon-live-preview-label');
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = danger
+          ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs sm:text-sm font-semibold text-white transition'
+          : 'px-4 py-2 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs sm:text-sm font-semibold text-white transition';
 
-            if (previewLabel) {
-                previewLabel.textContent = draftIconConfig.label || 'PackSmart 清單';
-            }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
 
-            if (!previewImg) return;
-
-            if (draftIconConfig.mode === 'upload' && draftIconConfig.uploadedDataUrl) {
-                previewImg.src = draftIconConfig.uploadedDataUrl;
-            } else {
-                previewImg.src = renderConfigToSquareDataUrl(draftIconConfig, 512);
-            }
+        if (showInput) {
+          setTimeout(() => {
+            inputEl.focus();
+            inputEl.select();
+          }, 50);
         }
 
-        /**
-         * 套用圖示設定至 `<link rel="icon">`, `<link rel="apple-touch-icon">` 與動態 Web App Manifest
-         */
-        function applyIconConfigToDocument(config) {
-            const icon512 = renderConfigToSquareDataUrl(config, 512);
-            const icon180 = renderConfigToSquareDataUrl(config, 180);
-            const appTitle = config.label || 'PackSmart 清單';
+        const cleanup = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          cancelBtn.onclick = null;
+          confirmBtn.onclick = null;
+          inputEl.onkeydown = null;
+        };
 
-            document.title = `${appTitle} | 旅遊攜帶清單`;
+        cancelBtn.onclick = () => {
+          cleanup();
+          resolve(null);
+        };
 
-            const appleMetaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-            if (appleMetaTitle) {
-                appleMetaTitle.setAttribute('content', appTitle);
-            }
+        confirmBtn.onclick = () => {
+          const val = showInput ? inputEl.value.trim() : true;
+          cleanup();
+          resolve(val);
+        };
 
-            const faviconLink = document.getElementById('dynamic-favicon');
-            if (faviconLink) {
-                faviconLink.href = icon180;
-            }
+        inputEl.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            confirmBtn.click();
+          } else if (e.key === 'Escape') {
+            cancelBtn.click();
+          }
+        };
+      });
+    }
 
-            const appleIconLink = document.getElementById('dynamic-apple-icon');
-            if (appleIconLink) {
-                appleIconLink.href = icon180;
-            }
+    /**
+     * 渲染整個畫面（頂部切換、進度統計、篩選狀態與分類卡片）
+     */
+    function render() {
+      const currentList = appState.data[appState.mode] || [];
+      const isDomestic = appState.mode === 'domestic';
 
-            // 動態建立 Web App Manifest Blob URL
-            const manifestObj = {
-                name: appTitle,
-                short_name: appTitle,
-                start_url: './',
-                display: 'standalone',
-                background_color: '#0f172a',
-                theme_color: config.bgColor || '#0d9488',
-                icons: [
-                    {
-                        src: icon180,
-                        sizes: '180x180',
-                        type: 'image/png',
-                        purpose: 'any'
-                    },
-                    {
-                        src: icon512,
-                        sizes: '512x512',
-                        type: 'image/png',
-                        purpose: 'any maskable'
-                    }
-                ]
-            };
+      // 更新模式切換按鈕樣式
+      document.querySelectorAll('.mode-tab').forEach((btn) => {
+        const active = btn.dataset.mode === appState.mode;
+        if (active) {
+          btn.className = 'mode-tab flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all bg-[#149e89] text-white shadow-sm';
+        } else {
+          btn.className = 'mode-tab flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+        }
+      });
 
-            try {
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const nextManifestUrl = URL.createObjectURL(manifestBlob);
-                const manifestLink = document.getElementById('dynamic-manifest');
-                if (manifestLink) {
-                    manifestLink.href = nextManifestUrl;
-                }
-                if (currentManifestBlobUrl) {
-                    URL.revokeObjectURL(currentManifestBlobUrl);
-                }
-                currentManifestBlobUrl = nextManifestUrl;
-            } catch (err) {
-                console.error('更新 Web App Manifest 失敗：', err);
-            }
+      // 更新篩選器樣式
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === appState.filter;
+        btn.className = active
+          ? 'filter-btn py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-[#1e293b] text-slate-100 shadow-sm'
+          : 'filter-btn py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-400 hover:text-slate-200';
+      });
+
+      // 計算整體進度
+      let totalItems = 0;
+      let checkedItems = 0;
+      currentList.forEach((cat) => {
+        totalItems += cat.items.length;
+        checkedItems += cat.items.filter((i) => i.checked).length;
+      });
+      const pct = totalItems === 0 ? 0 : Math.round((checkedItems / totalItems) * 100);
+
+      document.getElementById('progress-title').textContent = `${isDomestic ? '國內旅遊' : '國外旅遊'}打包進度`;
+      document.getElementById('progress-badge').textContent = `${checkedItems}/${totalItems} 完成`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // 渲染分類與清單項目
+      const container = document.getElementById('categories-container');
+      const emptyState = document.getElementById('empty-state');
+      container.innerHTML = '';
+
+      const query = appState.searchQuery.trim().toLowerCase();
+      let renderedCategoriesCount = 0;
+
+      currentList.forEach((category) => {
+        // 篩選項目
+        const filteredItems = category.items.filter((item) => {
+          const matchesQuery = !query || item.text.toLowerCase().includes(query);
+          const matchesStatus =
+            appState.filter === 'all' ||
+            (appState.filter === 'checked' && item.checked) ||
+            (appState.filter === 'unchecked' && !item.checked);
+          return matchesQuery && matchesStatus;
+        });
+
+        // 若有搜尋或狀態篩選，且該分類下無符合項目，則暫時隱藏該分類
+        if ((query || appState.filter !== 'all') && filteredItems.length === 0) {
+          return;
         }
 
-        /**
-         * 儲存並套用目前草稿圖示設定
-         */
-        function saveCustomIconSettings() {
-            savedIconConfig = JSON.parse(JSON.stringify(draftIconConfig));
-            saveIconConfigToStorage(savedIconConfig);
-            applyIconConfigToDocument(savedIconConfig);
-            closeIconModal();
-            showToast('已更新並儲存主畫面圖示');
+        renderedCategoriesCount++;
+        const catChecked = category.items.filter((i) => i.checked).length;
+        const catTotal = category.items.length;
+
+        const card = document.createElement('section');
+        card.className = 'bg-[#131c2e] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5';
+
+        // 分類標題列
+        const headerHtml = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-5 h-5 text-teal-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+              </svg>
+              <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">${escapeHtml(category.name)}</h2>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0b1120] text-slate-400 border border-slate-800 tabular-nums">
+                ${catChecked}/${catTotal}
+              </span>
+              <button
+                type="button"
+                data-action="edit-cat"
+                data-cat-id="${category.id}"
+                title="編輯分類名稱"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-teal-400 hover:bg-slate-800/80 transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 000-1.42l-2.34-2.34a1.003 1.003 0 00-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-action="delete-cat"
+                data-cat-id="${category.id}"
+                title="刪除分類"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        // 物品列表
+        const itemsListEl = document.createElement('ul');
+        itemsListEl.className = 'space-y-1.5 pt-1';
+
+        if (filteredItems.length === 0) {
+          itemsListEl.innerHTML = `<li class="text-xs text-slate-500 py-2 px-1">此分類尚無物品，請從下方新增</li>`;
+        } else {
+          filteredItems.forEach((item) => {
+            const li = document.createElement('li');
+            li.className = 'group flex items-center justify-between gap-2 py-2 px-2 rounded-xl hover:bg-slate-800/40 transition';
+            li.innerHTML = `
+              <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  data-action="toggle-item"
+                  data-cat-id="${category.id}"
+                  data-item-id="${item.id}"
+                  ${item.checked ? 'checked' : ''}
+                  class="peer sr-only"
+                />
+                <span class="w-5 h-5 rounded-md border ${
+                  item.checked
+                    ? 'bg-[#149e89] border-[#149e89] text-white'
+                    : 'border-slate-600 bg-[#0b1120] group-hover:border-teal-500/70'
+                } flex items-center justify-center transition shrink-0">
+                  ${
+                    item.checked
+                      ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                      : ''
+                  }
+                </span>
+                <span class="text-sm leading-snug break-words transition ${
+                  item.checked ? 'line-through text-slate-500' : 'text-slate-200'
+                }">
+                  ${escapeHtml(item.text)}
+                </span>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  data-action="edit-item"
+                  data-cat-id="${category.id}"
+                  data-item-id="${item.id}"
+                  title="編輯物品"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-teal-400 hover:bg-slate-800 transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 000-1.42l-2.34-2.34a1.003 1.003 0 00-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-action="delete-item"
+                  data-cat-id="${category.id}"
+                  data-item-id="${item.id}"
+                  title="刪除物品"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            `;
+            itemsListEl.appendChild(li);
+          });
         }
 
-        /**
-         * 恢復預設主畫面圖示設定
-         */
-        function resetCustomIconToDefault() {
-            draftIconConfig = JSON.parse(JSON.stringify(DEFAULT_ICON_CONFIG));
-            savedIconConfig = JSON.parse(JSON.stringify(DEFAULT_ICON_CONFIG));
-            saveIconConfigToStorage(savedIconConfig);
-            syncDesignerInputsFromDraft();
-            switchIconDesignerMode('badge');
-            updateIconLivePreview();
-            applyIconConfigToDocument(savedIconConfig);
-            showToast('已恢復預設主畫面圖示');
-        }
+        // 分類底部新增物品輸入列
+        const addFormHtml = `
+          <form data-action="add-item-form" data-cat-id="${category.id}" class="flex items-center gap-2 pt-1">
+            <input
+              type="text"
+              placeholder="新增攜帶物品..."
+              class="flex-1 min-w-0 bg-[#0b1120] text-xs sm:text-sm text-slate-100 placeholder-slate-500 px-3.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-teal-500/70 transition"
+            />
+            <button
+              type="submit"
+              class="px-3.5 py-2.5 rounded-xl bg-[#1e293b] hover:bg-teal-600 active:scale-95 border border-slate-700/80 hover:border-teal-500 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white transition shrink-0"
+            >
+              + 新增
+            </button>
+          </form>
+        `;
 
-        /**
-         * 下載指定尺寸（512 或 180）的 PNG 圖示檔案
-         */
-        function downloadGeneratedIcon(size = 512) {
-            const targetSize = size === 180 ? 180 : 512;
-            const dataUrl = renderConfigToSquareDataUrl(draftIconConfig, targetSize);
-            const safeName = (draftIconConfig.label || 'packsmart-icon')
-                .replace(/[^\w\u4e00-\u9fa5_-]+/g, '_')
-                .toLowerCase();
+        card.innerHTML = headerHtml;
+        card.appendChild(itemsListEl);
+        card.insertAdjacentHTML('beforeend', addFormHtml);
+        container.appendChild(card);
+      });
 
-            const link = document.createElement('a');
-            link.href = dataUrl;
-            link.download = `${safeName}_${targetSize}x${targetSize}.png`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            showToast(`已下載 ${targetSize}×${targetSize} PNG 圖示`);
+      if (renderedCategoriesCount === 0 && currentList.length > 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    /**
+     * 打開自訂桌面 Icon 設定視窗並渲染選項
+     */
+    function openIconModal() {
+      draftIconSettings = { ...iconSettings };
+      const modal = document.getElementById('icon-modal');
+      const titleInput = document.getElementById('custom-app-title-input');
+      titleInput.value = draftIconSettings.appTitle || '旅遊打包';
+
+      renderIconModalOptions();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderIconModalOptions() {
+      const previewImg = document.getElementById('icon-modal-preview');
+      previewImg.src = getActiveIconDataUrl(draftIconSettings);
+
+      // 渲染預設圖示選擇鈕
+      const iconsGrid = document.getElementById('preset-icons-grid');
+      iconsGrid.innerHTML = PRESET_ICONS.map((item) => {
+        const selected = !draftIconSettings.customImageDataUrl && draftIconSettings.presetEmoji === item.emoji;
+        return `
+          <button
+            type="button"
+            data-preset-emoji="${item.emoji}"
+            title="${item.label}"
+            class="h-11 rounded-xl border text-xl flex items-center justify-center transition ${
+              selected
+                ? 'bg-teal-950/80 border-teal-400 scale-105 shadow-md'
+                : 'bg-[#0b1120] border-slate-800 hover:border-slate-600'
+            }"
+          >
+            ${item.emoji}
+          </button>
+        `;
+      }).join('');
+
+      // 渲染背景漸層色選擇鈕
+      const colorsGrid = document.getElementById('preset-colors-grid');
+      colorsGrid.innerHTML = PRESET_GRADIENTS.map((g) => {
+        const selected = !draftIconSettings.customImageDataUrl && draftIconSettings.presetGradientId === g.id;
+        return `
+          <button
+            type="button"
+            data-preset-grad="${g.id}"
+            title="${g.label}"
+            style="background: linear-gradient(135deg, ${g.from}, ${g.to});"
+            class="h-9 rounded-xl border-2 transition ${
+              selected ? 'border-white scale-105 shadow-md' : 'border-transparent opacity-80 hover:opacity-100'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 綁定所有事件監聽器
+     */
+    function bindEvents() {
+      // 自訂桌面 Icon 視窗事件
+      const closeIconModal = () => {
+        const m = document.getElementById('icon-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      };
+
+      document.getElementById('btn-app-logo').addEventListener('click', openIconModal);
+      document.getElementById('btn-icon-modal').addEventListener('click', openIconModal);
+      document.getElementById('btn-close-icon-modal').addEventListener('click', closeIconModal);
+      document.getElementById('btn-cancel-icon-modal').addEventListener('click', closeIconModal);
+
+      const iconImageInput = document.getElementById('icon-image-input');
+      document.getElementById('btn-upload-custom-icon').addEventListener('click', () => {
+        iconImageInput.value = '';
+        iconImageInput.click();
+      });
+
+      iconImageInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await processUploadedImageToIcon(file);
+          draftIconSettings.customImageDataUrl = dataUrl;
+          renderIconModalOptions();
+          showToast('已載入自訂圖片，請記得點「儲存並套用設定」');
+        } catch (err) {
+          console.error('圖片處理失敗:', err);
+          showToast('圖片讀取失敗，請換一張照片試試', 'error');
+        } finally {
+          iconImageInput.value = '';
         }
-    </script>
+      });
+
+      document.getElementById('btn-reset-custom-icon').addEventListener('click', () => {
+        draftIconSettings = {
+          appTitle: '旅遊打包',
+          customImageDataUrl: '',
+          presetEmoji: '✈️',
+          presetGradientId: 'teal'
+        };
+        document.getElementById('custom-app-title-input').value = '旅遊打包';
+        renderIconModalOptions();
+      });
+
+      document.getElementById('preset-icons-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-preset-emoji]');
+        if (!btn) return;
+        draftIconSettings.customImageDataUrl = '';
+        draftIconSettings.presetEmoji = btn.dataset.presetEmoji;
+        renderIconModalOptions();
+      });
+
+      document.getElementById('preset-colors-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-preset-grad]');
+        if (!btn) return;
+        draftIconSettings.customImageDataUrl = '';
+        draftIconSettings.presetGradientId = btn.dataset.presetGrad;
+        renderIconModalOptions();
+      });
+
+      document.getElementById('btn-save-icon-settings').addEventListener('click', () => {
+        const newTitle = document.getElementById('custom-app-title-input').value.trim() || '旅遊打包';
+        draftIconSettings.appTitle = newTitle;
+        iconSettings = { ...draftIconSettings };
+        saveIconSettings();
+        applyIconSettingsToDocument();
+        closeIconModal();
+        showToast('已更新桌面 Icon 與 App 名稱');
+      });
+
+      // 模式切換（國內 / 國外旅遊）
+      document.querySelectorAll('.mode-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.mode = btn.dataset.mode;
+          render();
+        });
+      });
+
+      // 搜尋框與清除按鈕
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !appState.searchQuery);
+        render();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        appState.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        render();
+      });
+
+      // 狀態篩選按鈕（全部 / 未完成 / 已完成）
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.filter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      // 一鍵清除勾選
+      document.getElementById('btn-uncheck-all').addEventListener('click', async () => {
+        const currentList = appState.data[appState.mode];
+        const hasChecked = currentList.some((c) => c.items.some((i) => i.checked));
+        if (!hasChecked) {
+          showToast('目前沒有已勾選的項目');
+          return;
+        }
+        const ok = await openDialog({
+          title: '一鍵清除勾選',
+          desc: `確定要取消勾選「${appState.mode === 'domestic' ? '國內旅遊' : '國外旅遊'}」中的所有物品嗎？`,
+          confirmText: '全部取消勾選'
+        });
+        if (!ok) return;
+
+        currentList.forEach((cat) => {
+          cat.items.forEach((item) => {
+            item.checked = false;
+          });
+        });
+        saveToStorage();
+        render();
+        showToast('已清除所有勾選狀態');
+      });
+
+      // 新增分類
+      document.getElementById('btn-add-category').addEventListener('click', async () => {
+        const name = await openDialog({
+          title: '新增分類',
+          showInput: true,
+          placeholder: '例如：攝影器材、美妝保養...',
+          confirmText: '新增'
+        });
+        if (!name) return;
+
+        appState.data[appState.mode].push({
+          id: uid('cat'),
+          name,
+          items: []
+        });
+        saveToStorage();
+        render();
+        showToast(`已新增分類「${name}」`);
+      });
+
+      // 還原目前版本預設
+      document.getElementById('btn-reset-default').addEventListener('click', async () => {
+        const modeLabel = appState.mode === 'domestic' ? '國內旅遊' : '國外旅遊';
+        const ok = await openDialog({
+          title: `還原${modeLabel}預設清單`,
+          desc: `這將會清除目前「${modeLabel}」的自訂分類與勾選紀錄，並恢復成預設項目，確定要繼續嗎？`,
+          confirmText: '確認還原',
+          danger: true
+        });
+        if (!ok) return;
+
+        const defaults = getDefaultData();
+        appState.data[appState.mode] = defaults[appState.mode];
+        saveToStorage();
+        render();
+        showToast(`已還原${modeLabel}預設清單`);
+      });
+
+      // 頂部匯出 / 匯入 / 備份中心按鈕
+      document.getElementById('btn-export-json').addEventListener('click', exportBackupJSON);
+
+      const fileInput = document.getElementById('file-import-input');
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        fileInput.value = ''; // 確保重複選取同檔名也能觸發 change
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const content = ev.target && ev.target.result;
+          if (typeof content === 'string') {
+            const success = applyImportedJsonText(content);
+            if (success) {
+              document.getElementById('backup-modal').classList.add('hidden');
+              document.getElementById('backup-modal').classList.remove('flex');
+            }
+          }
+          fileInput.value = '';
+        };
+        reader.onerror = () => {
+          showToast('讀取檔案失敗，請確認檔案已從 iCloud 下載完成', 'error');
+          fileInput.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // 備份與還原中心 Modal 控制
+      document.getElementById('btn-backup-modal').addEventListener('click', () => openBackupModal('export'));
+      document.getElementById('btn-close-backup-modal').addEventListener('click', () => {
+        const m = document.getElementById('backup-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('backup-subtab-export').addEventListener('click', () => switchBackupSubtab('export'));
+      document.getElementById('backup-subtab-import').addEventListener('click', () => switchBackupSubtab('import'));
+
+      // 複製 JSON 文字（使用相容 iFrame 的 execCommand('copy')）
+      document.getElementById('btn-modal-copy-json').addEventListener('click', () => {
+        const textarea = document.getElementById('export-json-preview');
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        try {
+          document.execCommand('copy');
+          showToast('已複製備份 JSON 文字至剪貼簿');
+        } catch (err) {
+          showToast('複製失敗，請手動長按全選複製', 'error');
+        }
+      });
+
+      document.getElementById('btn-modal-download-json').addEventListener('click', exportBackupJSON);
+      document.getElementById('btn-modal-pick-file').addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+      document.getElementById('btn-modal-apply-paste').addEventListener('click', () => {
+        const text = document.getElementById('import-json-textarea').value.trim();
+        if (!text) {
+          showToast('請先貼上 JSON 備份內容', 'error');
+          return;
+        }
+        if (applyImportedJsonText(text)) {
+          document.getElementById('import-json-textarea').value = '';
+          const m = document.getElementById('backup-modal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        }
+      });
+
+      // 分類卡片內部事件委派（勾選、編輯、刪除、新增物品）
+      const container = document.getElementById('categories-container');
+
+      container.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.dataset.action === 'toggle-item') {
+          const { catId, itemId } = target.dataset;
+          const cat = appState.data[appState.mode].find((c) => c.id === catId);
+          const item = cat && cat.items.find((i) => i.id === itemId);
+          if (item) {
+            item.checked = target.checked;
+            saveToStorage();
+            render();
+          }
+        }
+      });
+
+      container.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, catId, itemId } = btn.dataset;
+        const currentList = appState.data[appState.mode];
+        const catIndex = currentList.findIndex((c) => c.id === catId);
+        if (catIndex === -1) return;
+        const cat = currentList[catIndex];
+
+        if (action === 'edit-cat') {
+          const newName = await openDialog({
+            title: '編輯分類名稱',
+            showInput: true,
+            defaultValue: cat.name,
+            confirmText: '儲存'
+          });
+          if (newName && newName !== cat.name) {
+            cat.name = newName;
+            saveToStorage();
+            render();
+            showToast('已更新分類名稱');
+          }
+        } else if (action === 'delete-cat') {
+          const ok = await openDialog({
+            title: '刪除分類',
+            desc: `確定要刪除「${cat.name}」及其底下的 ${cat.items.length} 項物品嗎？`,
+            confirmText: '刪除',
+            danger: true
+          });
+          if (ok) {
+            currentList.splice(catIndex, 1);
+            saveToStorage();
+            render();
+            showToast(`已刪除分類「${cat.name}」`);
+          }
+        } else if (action === 'edit-item') {
+          const item = cat.items.find((i) => i.id === itemId);
+          if (!item) return;
+          const newText = await openDialog({
+            title: '編輯攜帶物品',
+            showInput: true,
+            defaultValue: item.text,
+            confirmText: '儲存'
+          });
+          if (newText && newText !== item.text) {
+            item.text = newText;
+            saveToStorage();
+            render();
+            showToast('已更新物品名稱');
+          }
+        } else if (action === 'delete-item') {
+          const idx = cat.items.findIndex((i) => i.id === itemId);
+          if (idx !== -1) {
+            cat.items.splice(idx, 1);
+            saveToStorage();
+            render();
+          }
+        }
+      });
+
+      container.addEventListener('submit', (e) => {
+        const form = e.target.closest('form[data-action="add-item-form"]');
+        if (!form) return;
+        e.preventDefault();
+
+        const catId = form.dataset.catId;
+        const input = form.querySelector('input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const cat = appState.data[appState.mode].find((c) => c.id === catId);
+        if (cat) {
+          cat.items.push({
+            id: uid('item'),
+            text,
+            checked: false
+          });
+          saveToStorage();
+          render();
+          // 新增後自動聚焦回該分類輸入框方便連續輸入
+          const updatedForm = container.querySelector(`form[data-cat-id="${catId}"] input`);
+          if (updatedForm) updatedForm.focus();
+        }
+      });
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', () => {
+      loadIconSettings();
+      loadFromStorage();
+      bindEvents();
+      render();
+    });
+  </script>
 </body>
 </html>
