@@ -94,25 +94,27 @@
           type="button"
           title="匯出清單備份 JSON"
           aria-label="匯出清單備份 JSON"
-          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-slate-200 transition"
+          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-slate-200 transition cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
           </svg>
         </button>
 
-        <!-- 4. 匯入還原 JSON 檔案 -->
-        <button
+        <!-- 4. 匯入還原 JSON 檔案（改用原生 label 直接連動 file input，避免 iOS WebView 阻擋 JS .click()） -->
+        <label
+          for="file-import-input"
           id="btn-import-json"
-          type="button"
+          role="button"
+          tabindex="0"
           title="匯入還原 JSON 檔案"
           aria-label="匯入還原 JSON 檔案"
-          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-slate-200 transition"
+          class="w-9 h-10 rounded-xl bg-[#162033] hover:bg-slate-800 active:scale-95 border border-slate-700/70 flex items-center justify-center text-slate-200 transition cursor-pointer select-none"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
           </svg>
-        </button>
+        </label>
       </div>
 
       <!-- 右側模式切換器：國內旅遊 / 國外旅遊 -->
@@ -252,10 +254,20 @@
     </div>
   </main>
 
-  <!-- 隱藏的檔案匯入 Input（供匯入 JSON 使用） -->
-  <input id="file-import-input" type="file" accept=".json,application/json" class="hidden" />
+  <!-- 隱藏的檔案匯入 Input（不使用 display:none，避免舊版或嚴格的 iOS WebView 忽略點擊） -->
+  <input
+    id="file-import-input"
+    type="file"
+    accept=".json,application/json,text/plain"
+    style="opacity: 0; position: fixed; top: -100px; left: -100px; width: 1px; height: 1px; pointer-events: none;"
+  />
   <!-- 隱藏的圖片上傳 Input（供自訂桌面 Icon 使用） -->
-  <input id="icon-image-input" type="file" accept="image/*" class="hidden" />
+  <input
+    id="icon-image-input"
+    type="file"
+    accept="image/*"
+    style="opacity: 0; position: fixed; top: -100px; left: -100px; width: 1px; height: 1px; pointer-events: none;"
+  />
 
   <!-- 自訂主畫面桌面 Icon 設定 Modal -->
   <div id="icon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
@@ -281,13 +293,15 @@
           <div class="flex-1 min-w-0 space-y-2">
             <p class="text-xs font-medium text-slate-200">上傳照片或選擇下方預設圖示</p>
             <div class="flex flex-wrap gap-2">
-              <button
+              <label
+                for="icon-image-input"
                 id="btn-upload-custom-icon"
-                type="button"
-                class="px-3 py-1.5 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs font-semibold text-white transition"
+                role="button"
+                tabindex="0"
+                class="px-3 py-1.5 rounded-xl bg-[#149e89] hover:bg-teal-500 text-xs font-semibold text-white transition cursor-pointer select-none inline-block"
               >
                 選擇手機照片
-              </button>
+              </label>
               <button
                 id="btn-reset-custom-icon"
                 type="button"
@@ -449,13 +463,15 @@
           class="w-full bg-[#0b1120] text-xs font-mono text-slate-100 placeholder-slate-600 p-3 rounded-xl border border-slate-700 focus:outline-none focus:border-teal-500 resize-none"
         ></textarea>
         <div class="grid grid-cols-2 gap-2.5">
-          <button
+          <label
+            for="file-import-input"
             id="btn-modal-pick-file"
-            type="button"
-            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition"
+            role="button"
+            tabindex="0"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition text-center cursor-pointer select-none flex items-center justify-center"
           >
             選擇 .json 檔案
-          </button>
+          </label>
           <button
             id="btn-modal-apply-paste"
             type="button"
@@ -752,6 +768,224 @@
      */
     function uid(prefix = 'id') {
       return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    /**
+     * HTML 字串跳脫防護，避免 XSS 或特殊符號破版
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * 判斷是否為 iOS 裝置（iPhone / iPad / iPod 或觸控版 iPadOS）
+     */
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      const platform = navigator.platform || '';
+      return /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    /**
+     * 產生格式化備份 JSON 字串與檔名
+     */
+    function buildBackupPayload() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const filename = `travel-packing-backup-${yyyy}-${mm}-${dd}.json`;
+
+      const payload = {
+        version: 1,
+        exportedAt: now.toISOString(),
+        data: appState.data
+      };
+      return {
+        filename,
+        jsonText: JSON.stringify(payload, null, 2)
+      };
+    }
+
+    /**
+     * 切換「備份與還原中心」子分頁（export / import）
+     */
+    function switchBackupSubtab(tab) {
+      const exportTabBtn = document.getElementById('backup-subtab-export');
+      const importTabBtn = document.getElementById('backup-subtab-import');
+      const exportPanel = document.getElementById('backup-panel-export');
+      const importPanel = document.getElementById('backup-panel-import');
+
+      if (tab === 'import') {
+        importTabBtn.className = 'py-1.5 rounded-lg text-xs font-semibold bg-[#1e293b] text-teal-400';
+        exportTabBtn.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200';
+        importPanel.classList.remove('hidden');
+        exportPanel.classList.add('hidden');
+      } else {
+        exportTabBtn.className = 'py-1.5 rounded-lg text-xs font-semibold bg-[#1e293b] text-teal-400';
+        importTabBtn.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200';
+        exportPanel.classList.remove('hidden');
+        importPanel.classList.add('hidden');
+      }
+    }
+
+    /**
+     * 開啟「備份與還原中心」Modal 並填入最新 JSON 內容
+     */
+    function openBackupModal(initialTab = 'export') {
+      const modal = document.getElementById('backup-modal');
+      const previewArea = document.getElementById('export-json-preview');
+      const { jsonText } = buildBackupPayload();
+
+      previewArea.value = jsonText;
+      switchBackupSubtab(initialTab);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /**
+     * 執行傳統同步 Blob <a> 下載（掛載至 DOM 並延遲 5 秒釋放 URL）
+     */
+    function triggerBlobDownload(filename, jsonText) {
+      const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+
+      setTimeout(() => {
+        if (a.parentNode) {
+          a.parentNode.removeChild(a);
+        }
+        URL.revokeObjectURL(url);
+      }, 5000);
+    }
+
+    /**
+     * 匯出清單備份 JSON（支援 iOS 原生分享面板、同步 Blob 下載與預覽沙盒自動救援）
+     */
+    async function exportBackupJSON() {
+      const { filename, jsonText } = buildBackupPayload();
+
+      // 1. 若在預覽 iframe 沙盒環境中，瀏覽器通常會封鎖下載，直接自動開啟備份視窗方便複製
+      let isInIframe = false;
+      try {
+        isInIframe = window.self !== window.top;
+      } catch (e) {
+        isInIframe = true;
+      }
+
+      if (isInIframe) {
+        triggerBlobDownload(filename, jsonText);
+        openBackupModal('export');
+        showToast('預覽視窗受沙盒限制無法直接下載，已為您開啟 JSON 備份視窗可直接複製！');
+        return;
+      }
+
+      // 2. iOS 裝置優先嘗試原生分享面板（可直接在主畫面模式點「儲存到檔案」）
+      if (isIOSDevice() && typeof navigator.share === 'function') {
+        try {
+          const file = new File([jsonText], filename, { type: 'application/json' });
+          if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: '旅遊打包清單備份'
+            });
+            showToast('已開啟系統分享選單，請選「儲存到檔案」');
+            return;
+          }
+        } catch (err) {
+          // 使用者主動取消分享不顯示錯誤
+          if (err && err.name === 'AbortError') {
+            return;
+          }
+          console.warn('iOS 原生檔案分享失敗，改用備援下載與備份視窗:', err);
+        }
+      }
+
+      // 3. 標準同步 Blob 下載
+      try {
+        triggerBlobDownload(filename, jsonText);
+        if (isIOSDevice()) {
+          // iOS 若無法喚起檔案分享，同步開啟備份視窗提供一鍵複製雙保險
+          openBackupModal('export');
+          showToast('已觸發下載並開啟備份視窗（可直接複製或存檔）');
+        } else {
+          showToast(`已匯出備份檔：${filename}`);
+        }
+      } catch (err) {
+        console.error('匯出 JSON 失敗:', err);
+        openBackupModal('export');
+        showToast('直接下載受限，已開啟 JSON 備份視窗可直接複製', 'error');
+      }
+    }
+
+    /**
+     * 驗證並套用匯入的 JSON 文字還原清單資料
+     */
+    function applyImportedJsonText(rawText) {
+      try {
+        const cleaned = rawText.replace(/^\uFEFF/, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        // 相容包裝格式 { version, data: { domestic, international } } 與直接格式 { domestic, international }
+        const candidate = parsed && parsed.data ? parsed.data : parsed;
+
+        if (!candidate || (!Array.isArray(candidate.domestic) && !Array.isArray(candidate.international))) {
+          showToast('JSON 格式不符：找不到國內或國外旅遊清單資料', 'error');
+          return false;
+        }
+
+        const normalizeCategories = (cats, prefix) => {
+          if (!Array.isArray(cats)) return [];
+          return cats
+            .filter((c) => c && typeof c === 'object')
+            .map((c, cIdx) => ({
+              id: typeof c.id === 'string' && c.id ? c.id : uid(`${prefix}-cat-${cIdx}`),
+              name: typeof c.name === 'string' && c.name.trim() ? c.name.trim() : `未命名分類 ${cIdx + 1}`,
+              items: Array.isArray(c.items)
+                ? c.items
+                    .filter((item) => item && typeof item === 'object' && typeof item.text === 'string')
+                    .map((item, iIdx) => ({
+                      id: typeof item.id === 'string' && item.id ? item.id : uid(`${prefix}-item-${iIdx}`),
+                      text: item.text.trim(),
+                      checked: Boolean(item.checked)
+                    }))
+                    .filter((item) => item.text.length > 0)
+                : []
+            }));
+        };
+
+        const nextDomestic = Array.isArray(candidate.domestic)
+          ? normalizeCategories(candidate.domestic, 'dom')
+          : appState.data.domestic;
+        const nextInternational = Array.isArray(candidate.international)
+          ? normalizeCategories(candidate.international, 'intl')
+          : appState.data.international;
+
+        appState.data = {
+          domestic: nextDomestic,
+          international: nextInternational
+        };
+
+        saveToStorage();
+        render();
+        showToast('已成功匯入並還原旅遊打包清單！');
+        return true;
+      } catch (err) {
+        console.error('解析匯入 JSON 失敗:', err);
+        showToast('JSON 解析失敗，請確認檔案或文字內容完整無誤', 'error');
+        return false;
+      }
     }
 
     /**
@@ -1136,11 +1370,6 @@
       document.getElementById('btn-cancel-icon-modal').addEventListener('click', closeIconModal);
 
       const iconImageInput = document.getElementById('icon-image-input');
-      document.getElementById('btn-upload-custom-icon').addEventListener('click', () => {
-        iconImageInput.value = '';
-        iconImageInput.click();
-      });
-
       iconImageInput.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1292,11 +1521,6 @@
       document.getElementById('btn-export-json').addEventListener('click', exportBackupJSON);
 
       const fileInput = document.getElementById('file-import-input');
-      document.getElementById('btn-import-json').addEventListener('click', () => {
-        fileInput.value = ''; // 確保重複選取同檔名也能觸發 change
-        fileInput.click();
-      });
-
       fileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1311,11 +1535,11 @@
               document.getElementById('backup-modal').classList.remove('flex');
             }
           }
-          fileInput.value = '';
+          e.target.value = '';
         };
         reader.onerror = () => {
           showToast('讀取檔案失敗，請確認檔案已從 iCloud 下載完成', 'error');
-          fileInput.value = '';
+          e.target.value = '';
         };
         reader.readAsText(file, 'utf-8');
       });
@@ -1345,10 +1569,6 @@
       });
 
       document.getElementById('btn-modal-download-json').addEventListener('click', exportBackupJSON);
-      document.getElementById('btn-modal-pick-file').addEventListener('click', () => {
-        fileInput.value = '';
-        fileInput.click();
-      });
       document.getElementById('btn-modal-apply-paste').addEventListener('click', () => {
         const text = document.getElementById('import-json-textarea').value.trim();
         if (!text) {
